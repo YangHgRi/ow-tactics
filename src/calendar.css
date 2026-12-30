@@ -13,8 +13,7 @@
   align-items: center;
   gap: 4px;
   height: 32px;
-  max-width: 148px;
-  min-width: 0;
+  width: max-content;
   padding: 0 7px;
   border: 1px solid var(--border, #303235);
   border-radius: 3px;
@@ -53,9 +52,7 @@
 .owcal-caret { transition: transform .12s ease; }
 .owcal-trigger[aria-expanded="true"] .owcal-caret { transform: rotate(180deg); }
 .owcal-trigger-date {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  flex: none;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: -.01em;
@@ -292,8 +289,8 @@
 #owcal-reset { color:var(--accent); font-size:12px; min-height:30px; }
 @media (max-width: 360px) {
   .owcal-trigger {
-    gap: 3px;
-    padding: 0 6px;
+    gap: 2px;
+    padding: 0 4px;
     font-size: 11px;
   }
   .owcal-dialog { padding: 10px; }

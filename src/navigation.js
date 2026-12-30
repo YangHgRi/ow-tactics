@@ -11,8 +11,12 @@
 
   function historyButtons() {
     return `<nav class="journey" aria-label="英雄浏览历史">
-      <button data-step="-1" title="上一个查看的英雄" aria-label="后退" ${cursor ? '' : 'disabled'}>‹</button>
-      <button data-step="1" title="下一个查看的英雄" aria-label="前进" ${cursor < views.length-1 ? '' : 'disabled'}>›</button>
+      <button data-step="-1" title="上一个查看的英雄" aria-label="后退" ${cursor ? '' : 'disabled'}>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 4 6 8l4 4"/></svg>
+      </button>
+      <button data-step="1" title="下一个查看的英雄" aria-label="前进" ${cursor < views.length-1 ? '' : 'disabled'}>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4 10 8l-4 4"/></svg>
+      </button>
     </nav>`;
   }
 
