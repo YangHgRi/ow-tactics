@@ -95,8 +95,6 @@ def _build_data(snapshot: dict) -> dict:
                         "role_zh": role.get("zh", ""),
                         "subrole_zh": subrole.get("zh", ""),
                         "portrait": portraits[slug],
-                        "countered": {"T": [], "C": [], "S": []},
-                        "counterer": {"T": [], "C": [], "S": []},
                     }
                 )
         role_heroes.sort(key=lambda item: (_norm_text(item["en"]), item["en"]))
@@ -116,35 +114,7 @@ def _build_data(snapshot: dict) -> dict:
 
     if not heroes_payload:
         raise ValueError("No displayable heroes")
-    edge_count = 0
-    for matchup in snapshot["matchups"]:
-        a, b = matchup["a"], matchup["b"]
-        score = matchup["score"]
-        if abs(score) <= MIN_EXCLUSIVE_SCORE or a not in heroes_payload or b not in heroes_payload:
-            continue
-        if score < 0:
-            a, b = b, a
-        side = matchup["a_vs_b" if score > 0 else "b_vs_a"]
-        counterer, target = heroes_payload[a], heroes_payload[b]
-        for hero, direction, other in ((target, "countered", counterer), (counterer, "counterer", target)):
-            hero[direction][other["role"]].append({
-                "slug": other["slug"], "zh": other["zh"], "en": other["en"],
-                "score": abs(score), "players": side["players"],
-                "signal": SIGNAL_LABELS.get(side["signal"], side["signal"]),
-                "confidence": side["confidence"],
-                "confidence_short": CONFIDENCE_SHORT[side["confidence"]],
-            })
-        edge_count += 1
-
-    def entry_sort_key(entry: dict):
-        return (-entry["score"], _norm_text(entry["en"]), entry["en"])
-
-    for hero in heroes_payload.values():
-        for direction in ("countered", "counterer"):
-            for code in ("T", "C", "S"):
-                hero[direction][code].sort(key=entry_sort_key)
-
-    source_date = snapshot.get("date") or ""
+    source_date = snapshot["date"]
     meta = {
         "title": "英雄克制速查",
         "snapshot_date": source_date,
@@ -156,10 +126,10 @@ def _build_data(snapshot: dict) -> dict:
         "window_weeks": WINDOW_WEEKS,
         "source_url": SOURCE_URL,
         "hero_count": len(heroes_payload),
-        "edge_count": edge_count,
     }
     return {
         "meta": meta,
+        "snapshot": snapshot,
         "config": {
             "min_exclusive_score": MIN_EXCLUSIVE_SCORE,
             "labels": {"countered": "严父", "counterer": "孝子"},
@@ -183,10 +153,16 @@ def _serialize_data(data: dict) -> str:
     )
 
 
-def render(snapshot: dict) -> str:
+def render(snapshot: dict, dates: list[str]) -> str:
     """Return the complete self-contained HTML page for the given snapshot."""
     template = TEMPLATE_PATH.read_text(encoding="utf-8")
     if PLACEHOLDER not in template:
         raise ValueError(f"template missing {PLACEHOLDER} placeholder")
+    for component in ("calendar", "sheet"):
+        for ext in ("css", "html", "js"):
+            token = f"__{component.upper()}_{ext.upper()}__"
+            content = (SRC_DIR / f"{component}.{ext}").read_text(encoding="utf-8")
+            template = template.replace(token, content)
     payload = _build_data(snapshot)
+    payload["dates"] = dates
     return template.replace(PLACEHOLDER, _serialize_data(payload), 1)

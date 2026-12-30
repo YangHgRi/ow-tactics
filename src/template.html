@@ -141,7 +141,7 @@
   .role-col + .role-col { border-left:1px solid var(--border); }
   .role-col-head { text-align:center; padding:8px 0; font-weight:650; font-size:13px; }
   .col-empty { text-align:center; color:var(--muted); }
-  .entry { display:flex; align-items:center; gap:9px; width:100%; height:44px; padding:4px; border-top:1px solid var(--border); text-align:left; }
+  .entry { display:flex; align-items:center; gap:9px; width:100%; min-width:0; height:44px; padding:4px; text-align:left; }
   .entry-portrait { width:32px; height:32px; border-radius:2px; object-fit:cover; }
   .entry-main { flex:1; min-width:0; }
   .entry-name { font-size:14px; font-weight:650; }
@@ -154,24 +154,53 @@
   .entry-toggle { width:100%; border-top:1px solid var(--border); color:var(--muted); padding:7px; font-size:12px; }
   .entry-toggle:hover, .back:hover { color:var(--accent); }
   @media (max-height:700px) { .roster-panel { position:static; } }
+  .header-side { margin-left:auto; flex-direction:column; align-items:flex-end; }
+  #info, .filters, .sample, #mobile-weeks { display:none; }
+  .entry-row { display:flex; align-items:center; border-top:1px solid var(--border); }
+  .notice { padding:42px 8px; text-align:center; color:var(--muted); }
+  .notice strong { display:block; color:var(--text); font-size:17px; margin-bottom:6px; }
+  .notice button { display:block; margin:18px auto; padding:10px 18px; color:var(--accent); border:1px solid; border-radius:6px; }
   @media (max-width:1100px) {
     .workspace { grid-template-columns:1fr; }
-    .roster-panel { position:static; }
-    .hero-grid { grid-template-columns:repeat(auto-fill,minmax(65px,1fr)); }
-    .back { display:block; padding:8px; color:var(--accent); }
+    .workspace > .roster-panel, .header-side, .brand-mark { display:none; }
+    .roster-panel { position:static; border:none; padding:0; }
+    .hero-grid { grid-template-columns:repeat(auto-fill,minmax(58px,1fr)); }
+    .role-tab, .subrole-chip { min-height:40px; }
+    .back { display:block; color:var(--accent); margin-left:auto; }
+    .detail-hero { position:relative; cursor:pointer; }
+    .back::after { content:''; position:absolute; inset:0; }
+    .brand { gap:0; }
+    #mobile-weeks { display:block; color:var(--muted); font-size:11px; }
+    .brand-kicker { font-size:9px; letter-spacing:0; gap:3px; }
+    #info { display:block; width:44px; height:44px; color:var(--muted); font-size:18px; }
+    .topbar-inner { padding:8px 10px; gap:4px; }
+    .entry-conf { display:none; }
+    .sample { display:block; flex:none; width:44px; min-height:44px; color:var(--muted); }
+    .role-col { padding:0 4px; }
+    .entry { gap:5px; }
+    .entry-toggle { min-height:44px; }
   }
-  @media (max-width:760px) {
-    .page, .topbar-inner { padding:10px; }
-    .header-side { justify-content:flex-start; }
+  @media (max-width:820px) {
+    .page { padding:10px; }
+    .filters { display:flex; margin-top:8px; }
+    .filters button { flex:1; min-height:44px; font-size:14px; color:var(--muted); border-bottom:2px solid transparent; }
+    .filters [aria-pressed=true] { color:var(--accent); border-color:currentColor; font-weight:bold; }
+    .filters [data-dir][aria-pressed=true] { background:var(--dir-soft); color:var(--dir-color); border-radius:5px; border:none; }
     .role-columns { grid-template-columns:1fr; }
     .role-col { padding:0; }
     .role-col + .role-col { border-left:none; border-top:1px solid var(--border); }
-    .direction-badge { position:sticky; top:0; background:var(--surface); padding:6px 0; }
+    .direction-badge, .role-chip { display:none; }
     .role-col-head { text-align:left; }
-    .role-chip { display:none; }
-    .back { margin-left:auto; }
-    .hero-grid { grid-template-columns:repeat(auto-fill,minmax(62px,1fr)); }
+    .entry { height:50px; gap:9px; }
+    .entry-portrait { width:38px; height:38px; }
   }
+  @media (max-width:360px) {
+    .brand h1 { font-size:16px; }
+    .brand-kicker { font-size:8px; }
+    .topbar-inner { padding-inline:6px; }
+  }
+  __CALENDAR_CSS__
+  __SHEET_CSS__
 </style>
 </head>
 <body>
@@ -188,12 +217,15 @@
       <div class="brand-text">
         <span class="brand-kicker">OW TACTICS <span class="dot"></span> <span id="mode"></span> <span class="dot"></span> <span id="rankScope"></span></span>
         <h1>英雄克制速查</h1>
+        <span id="mobile-weeks"></span>
       </div>
+      <button id="info" aria-label="数据说明">ⓘ</button>
     </div>
     <div class="header-side">
       <div class="meta" id="meta-pills"></div>
       <div class="legend" id="legend" aria-label="图例"></div>
     </div>
+    __CALENDAR_HTML__
   </div>
 </header>
 
@@ -214,6 +246,7 @@
     <a href="https://github.com/YangHgRi/ow-tactics" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
   </div>
 </footer>
+__SHEET_HTML__
 
 <script type="application/json" id="cw-data">__COUNTERWATCH_DATA__</script>
 <script>
@@ -235,21 +268,9 @@
 
   var LIST_LIMIT = 5;
   var stacked = window.matchMedia('(max-width:1100px)');
-  var maxScore = 1;
-  Object.values(HEROES).forEach(function (hero) {
-    ROLE_CODES.forEach(function (code) {
-      (hero.countered[code] || []).forEach(function (entry) {
-        maxScore = Math.max(maxScore, entry.score);
-      });
-    });
-  });
-  var state = {
-    role: ROLE_CODES[0] || 'T',
-    subrole: 'all',
-    hero: null,
-    expanded: {}
-  };
-
+  const narrow = matchMedia('(max-width:820px)');
+  const state = {role:null, subrole:'all', hero:null, filter:'all', dir:'countered', expanded:{}};
+  let current, maxScore, pending;
   var el = {
     meta: document.getElementById('meta-pills'),
     legend: document.getElementById('legend'),
@@ -258,6 +279,72 @@
     heroGrid: document.getElementById('hero-grid'),
     detail: document.getElementById('detail')
   };
+
+  const defaultWeeks = META.window_weeks;
+  if (location.protocol === 'file:') DATA.dates = [DATA.snapshot.date];
+  __CALENDAR_JS__
+  __SHEET_JS__
+
+  function useSnapshot(snapshot) {
+    const byHero = new Map();
+    let maximum = 1;
+    for (const slug of snapshot.heroes) {
+      if (Object.hasOwn(HEROES, slug)) byHero.set(slug, {countered:[], counterer:[]});
+    }
+    for (const pair of snapshot.matchups) {
+      const score = Math.abs(pair.score);
+      if (score <= CONFIG.min_exclusive_score || !byHero.has(pair.a) || !byHero.has(pair.b)) continue;
+      const [winner, loser, side] = pair.score > 0
+        ? [pair.a, pair.b, pair.a_vs_b] : [pair.b, pair.a, pair.b_vs_a];
+      const entry = {
+        score, players:side.players, signal:CONFIG.signal_labels[side.signal] || side.signal,
+        confidence_short:CONFIG.confidence_short_labels[side.confidence]
+      };
+      byHero.get(loser).countered.push({...entry, slug:winner});
+      byHero.get(winner).counterer.push({...entry, slug:loser});
+      maximum = Math.max(maximum, score);
+    }
+    for (const dirs of byHero.values()) {
+      for (const items of Object.values(dirs)) {
+        items.sort((a,b) => b.score-a.score || HEROES[a.slug].en.localeCompare(HEROES[b.slug].en,'en'));
+      }
+    }
+    current = byHero;
+    maxScore = maximum;
+    META.source_date = snapshot.date;
+    META.collected_at = snapshot.collected_at;
+    META.window_weeks = snapshot.window_weeks || defaultWeeks;
+    state.expanded = {};
+    renderCalendar(snapshot.date);
+    renderMeta();
+    renderDetail();
+  }
+
+  async function selectDate(date) {
+    pending?.abort();
+    pending = null;
+    if (date === DATA.snapshot.date) return useSnapshot(DATA.snapshot);
+    const request = new AbortController();
+    pending = request;
+    renderCalendar(date);
+    el.detail.innerHTML = '<p class="notice" role="status">正在加载 ' + esc(date) + '…</p>';
+    try {
+      const path = `data/${date.slice(0,4)}/${date.slice(5,7)}/${date}.json`;
+      const response = await fetch(path, {signal:request.signal});
+      if (!response.ok) throw Error(response.status);
+      const snapshot = await response.json();
+      if (request.signal.aborted) return;
+      if (snapshot.date !== date || !Number.isFinite(Date.parse(snapshot.collected_at))) throw Error('Invalid archive');
+      pending = null;
+      useSnapshot(snapshot);
+    } catch (error) {
+      if (request.signal.aborted) return;
+      pending = null;
+      renderCalendar(META.source_date);
+      el.detail.innerHTML = `<div class="notice" role="alert">${esc(date)} 数据加载失败
+        <button data-date-action="${esc(date)}">重试</button><button data-date-action="${DATA.snapshot.date}">返回最新数据</button></div>`;
+    }
+  }
 
   function esc(value) {
     return String(value == null ? '' : value)
@@ -290,15 +377,12 @@
     document.getElementById('mode').textContent = META.mode || '5V5';
     document.getElementById('rankScope').textContent = META.rank_scope || '全分段';
     var sourceUrl = META.source_url || 'https://www.counterwatch.gg/stats/overwatch/counters';
-    var sourceDate = META.source_date || META.snapshot_date || '';
     var weeks = META.window_weeks || 26;
+    document.getElementById('mobile-weeks').textContent = `统计周期 ${weeks} 周`;
     document.getElementById('cw-source').href = sourceUrl;
-    var collected = new Date(META.collected_at).toLocaleString('sv-SE', {
-      timeZone: 'Asia/Shanghai', dateStyle: 'short', timeStyle: 'medium'
-    });
+    var collected = collectedTime();
     el.meta.innerHTML =
-      '<span title="CounterWatch 更新这批克制数据的日期">数据更新 ' + esc(sourceDate) + '</span>' +
-      '<time datetime="' + esc(META.collected_at) + '" title="本站采集时间：' + esc(collected) + '（北京时间）">最近采集 ' + esc(collected.slice(5, 16)) + '</time>' +
+      '<time datetime="' + esc(META.collected_at) + '" title="本站采集时间：' + esc(collected) + '（北京时间）">采集时间 ' + esc(collected.slice(5, 16)) + '</time>' +
       '<span title="克制指数所依据的对局数据时间范围">统计周期 ' + esc(weeks) + ' 周</span>';
   }
 
@@ -310,18 +394,14 @@
       if (v && signalValues.indexOf(v) === -1) signalValues.push(v);
     });
     if (!signalValues.length && CONFIG.signal_none_label) signalValues.push(CONFIG.signal_none_label);
-    var signals = {
-      '单挑': '在双方直接击杀交换中占优',
-      '团战': '在双方同时参与的团战中占优',
-      '混合': '在单挑和团战中均占优'
-    };
+    var signals = sheetSignals;
     var signalHtml = signalValues.map(function (v) {
       return '<span class="sig-key" title="' + esc(signals[v] || v) + '">' + esc(v) + '</span>';
     }).join('');
 
     var levels = CONFIG.confidence_levels || [];
     var shortLabels = CONFIG.confidence_short_labels || {};
-    var confidence = { L: '有限', G: '良好', H: '高', VH: '极高' };
+    var confidence = confidenceNames;
     var confHtml = levels.map(function (lvl) {
       var code = shortLabels[lvl];
       return '<span class="conf-key" title="置信度：' + esc(confidence[code]) + '（' + esc(lvl) + '）">' + esc(code) + '</span>';
@@ -382,16 +462,17 @@
     if (!target) return '';
     var signalHtml = entry.signal ? '<span class="entry-tag">' + esc(entry.signal) + '</span>' : '';
     var confTitle = '样本人数：' + entry.players;
-    var aria = entry.zh + '，分数 ' + fmtScore(entry.score) + '，' + (entry.signal || CONFIG.signal_none_label || '无信号') + '，置信度 ' + entry.confidence_short + '，' + confTitle;
-    return '<button type="button" class="entry" data-jump="' + esc(entry.slug) + '" aria-label="' + esc(aria) + '，查看该英雄">' +
+    var aria = target.zh + '，分数 ' + fmtScore(entry.score) + '，' + (entry.signal || CONFIG.signal_none_label || '无信号') + '，置信度 ' + entry.confidence_short + '，' + confTitle;
+    return '<div class="entry-row"><button type="button" class="entry" data-jump="' + esc(entry.slug) + '" aria-label="' + esc(aria) + '，查看该英雄">' +
       '<img class="entry-portrait" src="' + esc(target.portrait) + '" alt="" width="38" height="38" loading="lazy" decoding="async">' +
       '<span class="entry-main">' +
-        '<span class="entry-name">' + esc(entry.zh) + '</span>' + signalHtml +
+        '<span class="entry-name">' + esc(target.zh) + '</span>' + signalHtml +
         '<span class="track"><i style="width:' + (100 * entry.score / maxScore) + '%"></i></span>' +
       '</span>' +
       '<span class="entry-score">' + esc(fmtScore(entry.score)) +
         '<span class="entry-conf" title="' + esc(confTitle) + '">' + esc(entry.confidence_short) + '</span></span>' +
-    '</button>';
+    '</button><button class="sample" aria-label="' + esc(target.zh + '，置信度 ' + entry.confidence_short + '，查看样本人数') +
+      '" data-players="' + esc(entry.players) + '">' + esc(entry.confidence_short) + '</button></div>';
   }
 
   function renderDirection(hero, dir) {
@@ -399,12 +480,13 @@
     var isCountered = dir === 'countered';
     var badge = isCountered ? (labels.countered || '严父') : (labels.counterer || '孝子');
     var title = isCountered ? ('克制 ' + hero.zh + ' 的对手') : ('被 ' + hero.zh + ' 克制的对手');
-    var cols = ROLE_CODES.map(function (code) {
-      var role = ROLE_BY_CODE[code] || { zh: code };
-      var items = (hero[dir] && hero[dir][code]) || [];
+    const codes = narrow.matches && state.filter !== 'all' ? [state.filter] : ROLE_CODES;
+    var cols = codes.map(function (code) {
+      var role = ROLE_BY_CODE[code];
+      var items = current.get(hero.slug)[dir].filter(item => HEROES[item.slug].role === code);
       var body;
       if (!items.length) {
-        body = '<p class="col-empty">—</p>';
+        body = '<p class="col-empty">暂无符合条件的对位</p>';
       } else {
         var key = dir + ':' + code;
         var expanded = !!state.expanded[key];
@@ -433,33 +515,40 @@
     '</section>';
   }
 
-  function renderDetail() {
-    var hero = state.hero ? HEROES[state.hero] : null;
-    if (!hero) {
-      el.detail.innerHTML = '<div class="detail-empty"><p>请选择一名英雄查看克制关系。</p></div>';
-      return;
-    }
-    el.detail.innerHTML = '<div class="detail-inner">' +
-      '<div class="detail-hero role-' + esc(hero.role) + '">' +
-        '<div class="detail-portrait"><img src="' + esc(hero.portrait) + '" alt="' + esc(hero.zh) + ' 头像" width="104" height="104" decoding="async"></div>' +
-        '<div class="detail-info">' +
-          '<h2 class="detail-name">' + esc(hero.zh) + '</h2>' +
-          '<span class="en-name">' + esc(hero.en) + '</span>' +
-        '</div>' +
-        '<span class="role-chip">' + esc(hero.role_zh) + ' · ' + esc(hero.subrole_zh) + '</span>' +
-        '<button class="back" type="button">返回选人</button>' +
-      '</div>' +
-      renderDirection(hero, 'countered') +
-      renderDirection(hero, 'counterer') +
-    '</div>';
+  function filters(key, options) {
+    return `<div class="filters" role="group" aria-label="${key === 'dir' ? '方向' : '对位职责'}">` +
+      Object.entries(options).map(([value,label]) =>
+        `<button class="${key}-${value}" data-${key}="${value}" aria-pressed="${state[key] === value}">${esc(label)}</button>`
+      ).join('') + '</div>';
   }
 
-  function renderAll() {
-    ensureSelection();
+  function renderDetail() {
+    if (pending) return;
+    const hero = HEROES[state.hero];
+    const header = `<div class="detail-hero role-${hero.role}">
+      <div class="detail-portrait"><img src="${esc(hero.portrait)}" alt="" width="104" height="104"></div>
+      <div class="detail-info"><h2 class="detail-name">${esc(hero.zh)}</h2>
+        <span class="en-name">${esc(hero.en)}</span></div>
+      <span class="role-chip">${esc(hero.role_zh)} · ${esc(hero.subrole_zh)}</span>
+      <button class="back" aria-haspopup="dialog">更换英雄 ›</button></div>`;
+    let body;
+    if (!current.has(hero.slug)) {
+      body = `<div class="notice"><strong>该日期暂无${esc(hero.zh)}的对位数据</strong>请选择其他日期或英雄
+        <button data-date-action="${DATA.snapshot.date}">返回最新数据</button></div>`;
+    } else if (narrow.matches) {
+      body = filters('dir', CONFIG.labels) +
+        filters('filter', {all:'全部', ...Object.fromEntries(ROLES.map(r => [r.code,r.zh]))}) +
+        renderDirection(hero, state.dir);
+    } else {
+      body = renderDirection(hero, 'countered') + renderDirection(hero, 'counterer');
+    }
+    el.detail.innerHTML = header + body;
+  }
+
+  function renderRoster() {
     renderRoleTabs();
     renderSubroles();
     renderHeroGrid();
-    renderDetail();
   }
 
   function focusButton(container, attr, value) {
@@ -472,83 +561,89 @@
     }
   }
 
-  function showDetail() {
-    if (stacked.matches || el.detail.getBoundingClientRect().top < 0) {
-      el.detail.scrollIntoView({ block: 'start' });
+  function preference(key, value) {
+    try {
+      if (value === undefined) return localStorage.getItem('ow.' + key);
+      localStorage.setItem('ow.' + key, value);
+    } catch {
+      // Private browsing and file URLs may disable storage.
     }
-    el.detail.focus({ preventScroll: true });
   }
 
-  function saveSelection() {
-    var hash = '#' + state.hero;
-    if (location.hash === hash) history.replaceState(state, '', hash);
-    else history.pushState(state, '', hash);
-  }
-
-  function restoreSelection() {
-    var slug = location.hash.slice(1);
-    var hero = Object.hasOwn(HEROES, slug) && HEROES[slug];
-    var saved = history.state;
-    state = saved && saved.hero === slug && hero
-      ? saved
-      : { role: hero ? hero.role : ROLE_CODES[0], subrole: 'all', hero: hero ? slug : null, expanded: {} };
-    renderAll();
-    history.replaceState(state, '', '#' + state.hero);
-    if (hero && !saved) showDetail();
-  }
-  window.addEventListener('popstate', restoreSelection);
-
-  el.roleTabs.addEventListener('click', function (e) {
-    var btn = e.target.closest('button[data-role]');
-    if (!btn) return;
-    var code = btn.getAttribute('data-role');
-    if (code === state.role) return;
-    state.role = code;
-    state.subrole = 'all';
-    state.hero = null;
-    state.expanded = {};
-    renderAll();
-    saveSelection();
-    focusButton(el.roleTabs, 'data-role', code);
-  });
-
-  el.subroles.addEventListener('click', function (e) {
-    var btn = e.target.closest('button[data-subrole]');
-    if (!btn) return;
-    var key = btn.getAttribute('data-subrole');
-    if (key === state.subrole) return;
-    var prevHero = state.hero;
-    state.subrole = key;
-    ensureSelection();
-    renderSubroles();
-    renderHeroGrid();
-    if (state.hero !== prevHero) {
-      state.expanded = {};
-      renderDetail();
-    }
-    saveSelection();
-    focusButton(el.subroles, 'data-subrole', key);
-  });
-
-  el.heroGrid.addEventListener('click', function (e) {
-    var btn = e.target.closest('button[data-hero]');
-    if (!btn) return;
-    var slug = btn.getAttribute('data-hero');
-    if (!HEROES[slug]) return;
+  function chooseHero(slug, resetRoster = true) {
+    if (!Object.hasOwn(HEROES, slug)) return;
+    if (resetRoster) state.subrole = 'all';
     state.hero = slug;
+    state.role = HEROES[slug].role;
     state.expanded = {};
-    renderHeroGrid();
+    preference('hero', slug);
+    renderRoster();
     renderDetail();
-    saveSelection();
-    showDetail();
+    if (el.detail.getBoundingClientRect().top < 0) el.detail.scrollIntoView();
+  }
+
+  function browseRoster() {
+    if (!stacked.matches) {
+      const previous = state.hero;
+      ensureSelection();
+      if (previous !== state.hero) {
+        preference('hero', state.hero);
+        state.expanded = {};
+        renderDetail();
+      }
+    }
+    renderRoster();
+  }
+
+  el.roleTabs.addEventListener('click', e => {
+    const btn = e.target.closest('[data-role]');
+    if (!btn || btn.dataset.role === state.role) return;
+    state.role = btn.dataset.role;
+    state.subrole = 'all';
+    browseRoster();
+    focusButton(el.roleTabs, 'data-role', state.role);
   });
 
+  el.subroles.addEventListener('click', e => {
+    const btn = e.target.closest('[data-subrole]');
+    if (!btn || btn.dataset.subrole === state.subrole) return;
+    state.subrole = btn.dataset.subrole;
+    browseRoster();
+    focusButton(el.subroles, 'data-subrole', state.subrole);
+  });
+
+  el.heroGrid.addEventListener('click', e => {
+    const btn = e.target.closest('[data-hero]');
+    if (!btn) return;
+    if (stacked.matches) closeSheet();
+    chooseHero(btn.dataset.hero, false);
+  });
+
+  document.getElementById('info').onclick = () => openSheet('info');
   el.detail.addEventListener('click', function (e) {
-    if (e.target.closest('.back')) {
-      el.roleTabs.scrollIntoView({ block: 'start' });
-      focusButton(el.roleTabs, 'data-role', state.role);
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const {dir, filter, players, dateAction, jump} = btn.dataset;
+    if (btn.matches('.back')) {
+      state.role = HEROES[state.hero].role;
+      state.subrole = 'all';
+      renderRoster();
+      openSheet('roster');
       return;
     }
+    if (dir || filter) {
+      if (dir) state.dir = dir;
+      if (filter) {
+        state.filter = filter;
+        preference('filter', filter);
+      }
+      renderDetail();
+      focusButton(el.detail, dir ? 'data-dir' : 'data-filter', dir || filter);
+      return;
+    }
+    if (players) return openSheet('sample', players);
+    if (dateAction) return selectDate(dateAction);
+    if (jump) return chooseHero(jump);
     var toggle = e.target.closest('button[data-toggle]');
     if (toggle) {
       var key = toggle.getAttribute('data-toggle');
@@ -561,29 +656,30 @@
       rest.hidden = !willExpand;
       toggle.setAttribute('aria-expanded', String(willExpand));
       toggle.textContent = willExpand ? '收起' : ('展开其余 ' + rest.children.length + ' 个');
-      history.replaceState(state, '');
       if (!willExpand && toggle.getBoundingClientRect().top < 40) {
         toggle.scrollIntoView({ block: 'center' });
       }
       return;
     }
-    var btn = e.target.closest('button[data-jump]');
-    if (!btn) return;
-    var slug = btn.getAttribute('data-jump');
-    var target = HEROES[slug];
-    if (!target) return;
-    state.role = target.role;
-    state.subrole = 'all';
-    state.hero = slug;
-    state.expanded = {};
-    renderAll();
-    saveSelection();
-    showDetail();
   });
 
-  renderMeta();
+  stacked.addEventListener('change', () => {
+    closeSheet();
+    state.role = HEROES[state.hero].role;
+    state.subrole = 'all';
+    renderRoster();
+  });
+  narrow.addEventListener('change', renderDetail);
+  window.addEventListener('hashchange', () => chooseHero(location.hash.slice(1)));
+  const savedFilter = preference('filter');
+  if (ROLE_CODES.includes(savedFilter)) state.filter = savedFilter;
+  state.hero = [location.hash.slice(1), preference('hero')].find(slug => Object.hasOwn(HEROES, slug))
+    || ROLE_HEROES[ROLE_CODES[0]][0].slug;
+  state.role = HEROES[state.hero].role;
+  preference('hero', state.hero);
   renderLegend();
-  restoreSelection();
+  renderRoster();
+  useSnapshot(DATA.snapshot);
 })();
 </script>
 </body>

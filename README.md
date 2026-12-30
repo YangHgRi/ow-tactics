@@ -4,6 +4,10 @@
 
 非官方、非商业项目。Data: [counterwatch.gg](https://www.counterwatch.gg/stats/overwatch/heroes) · [评分方法](https://www.counterwatch.gg/llms-full.txt)
 
+点击右上角日期可查看已归档的历史数据。页面记住上次选择的英雄和对位职责，重新打开时默认显示最新数据。`#ana` 等英雄锚点可直接指定英雄。
+
+手机端点击英雄卡片换人，点击标题旁的 ⓘ 查看图例，点击置信度查看样本人数。下滑抽屉标题栏或点击遮罩可关闭。
+
 ## 离线使用
 
 在仓库根目录使用 Python 3.12 运行 `python src/main.py build`，打开 `dist/index.html`。这个文件可单独复制，无需联网。要查看指定日期，运行：
@@ -11,6 +15,8 @@
 ```sh
 python src/main.py build data/counters/2026/12/2026-12-27.json
 ```
+
+单独打开 HTML 仅显示内嵌快照。要在本地切换日期，请不带日期参数构建，再运行 `python -m http.server --directory dist 8000`，访问 `http://localhost:8000`。
 
 ## 更新数据
 
