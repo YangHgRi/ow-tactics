@@ -204,6 +204,7 @@
       <li>分数是 CounterWatch 对位指数，不是胜率；这里只展示严格大于 +1 的正向对位，严父、孝子两侧使用同一分数。</li>
       <li>数据支持度标为 L（Limited，样本有限）/ G / H / VH，L 与其他等级一样按分数排序展示。</li>
       <li>数据来自 CounterWatch 5V5 全分段，采用近26周窗口；每个对位至少需要 50 名不同玩家参与。</li>
+      <li>最近采集：<time id="collected-at"></time>（北京时间）</li>
     </ul>
   </details>
   <div class="workspace">
@@ -294,8 +295,13 @@
     var sourceUrl = META.source_url || 'https://www.counterwatch.gg/stats/overwatch/counters';
     var sourceDate = META.source_date || META.snapshot_date || '';
     var weeks = META.window_weeks || 26;
+    var collected = document.getElementById('collected-at');
+    collected.dateTime = META.collected_at;
+    collected.textContent = new Date(META.collected_at).toLocaleString('sv-SE', {
+      timeZone: 'Asia/Shanghai', dateStyle: 'short', timeStyle: 'medium'
+    });
     el.meta.innerHTML =
-      '<span>源日期 ' + esc(sourceDate) + '</span>' +
+      '<span>数据更新 ' + esc(sourceDate) + '</span>' +
       '<span>近' + esc(weeks) + '周</span>' +
       '<a class="meta-link" href="' + esc(sourceUrl) + '" target="_blank" rel="noopener noreferrer">CounterWatch 原站 ↗</a>';
   }
