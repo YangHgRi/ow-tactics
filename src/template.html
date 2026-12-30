@@ -301,9 +301,9 @@
       timeZone: 'Asia/Shanghai', dateStyle: 'short', timeStyle: 'medium'
     });
     el.meta.innerHTML =
-      '<span>数据更新 ' + esc(sourceDate) + '</span>' +
-      '<span>近' + esc(weeks) + '周</span>' +
-      '<a class="meta-link" href="' + esc(sourceUrl) + '" target="_blank" rel="noopener noreferrer">CounterWatch 原站 ↗</a>';
+      '<span title="CounterWatch 更新这批克制数据的日期。本站采集时间见「简要说明」。">数据更新 ' + esc(sourceDate) + '</span>' +
+      '<span title="克制指数根据数据更新日前最近 ' + esc(weeks) + ' 周的对局计算，并非只统计当前版本。">统计周期 ' + esc(weeks) + ' 周</span>' +
+      '<a class="meta-link" title="在新标签页查看 CounterWatch 的守望先锋英雄克制数据" href="' + esc(sourceUrl) + '" target="_blank" rel="noopener noreferrer">CounterWatch 原站 ↗</a>';
   }
 
   function renderLegend() {
@@ -314,23 +314,30 @@
       if (v && signalValues.indexOf(v) === -1) signalValues.push(v);
     });
     if (!signalValues.length && CONFIG.signal_none_label) signalValues.push(CONFIG.signal_none_label);
+    var signals = {
+      '单挑': '两名英雄直接交手时，克制方更常击杀对方。',
+      '团战': '双方英雄同时在场时，被克制方更容易在团战中阵亡。',
+      '混合': '克制方在直接交手和团战中都占优。'
+    };
     var signalHtml = signalValues.map(function (v) {
-      return '<span class="sig-key">' + esc(v) + '</span>';
+      return '<span class="sig-key" title="' + esc(signals[v] || v) + '">' + esc(v) + '</span>';
     }).join('');
 
     var levels = CONFIG.confidence_levels || [];
     var shortLabels = CONFIG.confidence_short_labels || {};
+    var support = { L: '有限', G: '良好', H: '高', VH: '很高' };
     var confHtml = levels.map(function (lvl) {
-      return '<span class="conf-key" title="' + esc(lvl) + '">' + esc(shortLabels[lvl]) + '</span>';
+      var code = shortLabels[lvl];
+      return '<span class="conf-key" title="数据支持度：' + esc(support[code]) + '（' + esc(lvl) + '）">' + esc(code) + '</span>';
     }).join('');
 
     el.legend.innerHTML =
       '<span class="legend-item">' +
-        '<span class="legend-label">信号</span>' + signalHtml +
+        '<span class="legend-label" title="这组克制关系的优势主要体现在哪种交战场景中。">信号</span>' + signalHtml +
       '</span>' +
       '<span class="legend-sep" aria-hidden="true"></span>' +
       '<span class="legend-item">' +
-        '<span class="legend-label">支持度</span>' + confHtml +
+        '<span class="legend-label" title="反映有多少玩家贡献了这组对位的数据，不代表克制强弱。">支持度</span>' + confHtml +
       '</span>';
   }
 
