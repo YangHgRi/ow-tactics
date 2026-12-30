@@ -108,10 +108,19 @@ def parse_page(page, target, roster):
     return stamp, rows
 
 
-def collect():
+def collect(archive=None):
+    probe = None
+    if archive:
+        slug = archive['heroes'][0]
+        probe = fetch('counters/' + slug)
+        if source_date(probe) == archive['date']:
+            return None
+
     roster = roster_from(fetch('heroes'))
-    def read_hero(slug):
-        return parse_page(fetch('counters/' + slug), slug, roster)
+
+    def read_hero(hero):
+        page = probe if probe is not None and hero == slug else fetch('counters/' + hero)
+        return parse_page(page, hero, roster)
 
     dates, rows = set(), []
     with ThreadPoolExecutor(max_workers=2) as pool:
