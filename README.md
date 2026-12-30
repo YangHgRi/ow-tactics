@@ -22,9 +22,11 @@ python src/main.py build data/counters/2026/12/2026-12-27.json
 
 ## 更新数据
 
-GitHub Actions 每天 08:00 UTC 全量采集。推送至 main 时直接用最新归档重建，不访问 CW。采集或构建失败时，线上保留上次成功部署的页面。
+GitHub Actions 每天 08:00 UTC 检查源日期，未更新时复用归档并跳过重复部署。推送至 main 时直接用最新归档重建，不访问 CW。采集或构建失败时，线上保留上次成功部署的页面。
 
-在 **Actions → Update OW Tactics → Run workflow** 手动运行时，默认只请求一个英雄页面核对源日期。日期与最新归档一致时直接复用，否则采集全部对位。要获取同日修订，勾选 `force_refresh` 强制全量采集。本地可用 `python src/main.py update --reuse-current` 执行相同的日期检查。
+未知英雄会触发维护 Issue，补齐中文资料和头像后自动关闭。采集、校验、构建或部署失败时，请查看 Actions 日志。需要邮件提醒时，在 [GitHub 通知设置](https://github.com/settings/notifications) 中启用 Actions 失败邮件；任务未触发时不会产生失败通知。
+
+在 **Actions → Update OW Tactics → Run workflow** 手动运行时，默认只请求一个英雄页面核对源日期。日期与最新归档一致时直接复用，否则采集全部对位。要获取同日修订或重新部署，勾选 `force_refresh`。本地运行 `python src/main.py update` 默认检查日期，加 `--force` 强制全量采集。
 
 本地采集后重新构建：
 

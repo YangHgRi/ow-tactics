@@ -21,6 +21,9 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
+      issues: write
+    outputs:
+      publish: ${{ steps.publish.outputs.publish }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -28,13 +31,31 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      - name: Fetch and validate CounterWatch
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Update CounterWatch archive
+        id: update
         if: github.event_name != 'push'
+        run: python src/main.py update ${{ github.event_name == 'workflow_dispatch' && inputs.force_refresh && '--force' || '' }}
+      - name: Reconcile unknown hero issues
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python src/main.py reconcile
+      - name: Decide whether to publish
+        id: publish
         run: |
-          python -m pip install -r requirements.txt
-          python src/main.py update ${{ github.event_name == 'workflow_dispatch' && !inputs.force_refresh && '--reuse-current' || '' }}
-      - name: Archive changed snapshots
-        if: github.event_name != 'push'
+          publish=false
+          if [ "${{ github.event_name }}" = "push" ] || [ "${{ steps.update.outputs.changed }}" = "true" ]; then
+            publish=true
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force_refresh }}" = "true" ]; then
+            publish=true
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+      - name: Build site
+        if: steps.publish.outputs.publish == 'true'
+        run: python src/main.py build
+      - name: Commit changed snapshots
+        if: github.event_name != 'push' && steps.update.outputs.changed == 'true'
         run: |
           git add -- data/counters
           if ! git diff --cached --quiet; then
@@ -43,12 +64,13 @@ jobs:
             git commit -m 'data: refresh CounterWatch matchups'
             git push origin HEAD:main
           fi
-      - run: python src/main.py build
       - uses: actions/upload-pages-artifact@v5
+        if: steps.publish.outputs.publish == 'true'
         with:
           path: dist
   deploy:
     needs: build
+    if: needs.build.outputs.publish == 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write

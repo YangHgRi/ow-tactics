@@ -1,5 +1,6 @@
 """Read CounterWatch 5V5 all-ranks pages. Pair validation lives in snapshots."""
 import json
+import math
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -9,6 +10,8 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from bs4 import BeautifulSoup
+
+from snapshots import CONFIDENCE_LEVELS
 
 BASE = 'https://www.counterwatch.gg/stats/overwatch/'
 
@@ -26,14 +29,15 @@ def fetch(path):
         try:
             with urlopen(request, timeout=35) as response:
                 return BeautifulSoup(response.read().decode('utf-8'), 'html.parser')
-        except (OSError, HTTPException) as error:
+        except (OSError, HTTPException, UnicodeDecodeError) as error:
             if attempt == 3:
                 raise
             delay = 2 ** attempt
             if isinstance(error, HTTPError):
                 if error.code < 500 and error.code not in (408, 429):
                     raise
-                retry = error.headers.get('Retry-After', '')
+                headers = error.headers or {}
+                retry = headers.get('Retry-After', '')
                 if retry.isdecimal():
                     delay = max(delay, int(retry))
             time.sleep(delay)
@@ -53,6 +57,20 @@ def roster_from(page):
     if not roster:
         raise ValueError('Missing hero roster')
     return roster
+
+
+def validate_roster(roster, configured):
+    """Ensure every configured hero is present with the expected role."""
+    missing = sorted(set(configured) - set(roster))
+    if missing:
+        raise ValueError(f'Source roster missing configured heroes: {missing}')
+    for slug, hero in configured.items():
+        expected_role = hero.get('role_source')
+        if expected_role and roster[slug][1] != expected_role:
+            raise ValueError(
+                f"Role mismatch for configured hero {slug}: "
+                f"source {roster[slug][1]!r}, config {expected_role!r}"
+            )
 
 
 def source_date(page):
@@ -92,13 +110,22 @@ def parse_page(page, target, roster):
             if roster.get(slug) != (name.get_text(strip=True), role):
                 raise ValueError(f'{target}: inconsistent identity for {slug}')
             support = re.match(r'(.+?) confidence: ([\d,]+) players?\b', info['title'])
-            if not support:
+            if not support or support[1] not in CONFIDENCE_LEVELS:
                 raise ValueError(f'{target}/{slug}: unexpected confidence: {info["title"]}')
+            players = int(support[2].replace(',', ''))
+            if players < 1:
+                raise ValueError(f'{target}/{slug}: invalid player count: {info["title"]}')
+            try:
+                value = float(score.get_text(strip=True).replace('−', '-').replace('±', ''))
+            except ValueError as error:
+                raise ValueError(f'{target}/{slug}: invalid score') from error
+            if not math.isfinite(value):
+                raise ValueError(f'{target}/{slug}: invalid score')
             tag = li.find('span', class_='border-border/60')
             rows.append(dict(target_slug=target, hero_slug=slug,
-                             score=float(score.get_text(strip=True).replace('−', '-').replace('±', '')),
-                             tag=tag.get_text(strip=True) if tag else None,
-                             confidence=support[1], confidence_player_count=int(support[2].replace(',', ''))))
+                             score=value,
+                             tag=(tag.get_text(strip=True) or None) if tag else None,
+                             confidence=support[1], confidence_player_count=players))
     listed = {row['hero_slug'] for row in rows}
     if target in listed or len(listed) != len(rows):
         raise ValueError(f'{target}: invalid or duplicated opponent')
@@ -108,15 +135,20 @@ def parse_page(page, target, roster):
     return stamp, rows
 
 
-def collect(archive=None):
+def collect(archive=None, force=False):
+    from monitoring import configured_heroes
+
     probe = None
-    if archive:
+    slug = None
+    if archive and not force:
         slug = archive['heroes'][0]
         probe = fetch('counters/' + slug)
         if source_date(probe) == archive['date']:
             return None
 
+    configured = configured_heroes()
     roster = roster_from(fetch('heroes'))
+    validate_roster(roster, configured)
 
     def read_hero(hero):
         page = probe if probe is not None and hero == slug else fetch('counters/' + hero)
