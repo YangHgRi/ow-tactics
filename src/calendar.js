@@ -109,7 +109,7 @@ const renderCalendar = (function () {
     }
     for (var day = 1; day <= daysInMonth; day++) {
       var iso = toISO(state.viewY, state.viewM, day);
-      if (availableSet.has(iso)) {
+      if (availableSet.has(iso) && (navigator.onLine || cachedDates.has(iso))) {
         var isSelected = iso === state.selected;
         var isLatest = iso === latestDate;
         var cls = 'owcal-day is-available' +
@@ -124,7 +124,7 @@ const renderCalendar = (function () {
         '</button>';
       } else {
         html += '<button type="button" class="owcal-day is-unavailable" disabled aria-disabled="true" tabindex="-1"' +
-          ' aria-label="' + iso + '，无数据">' + day + '</button>';
+          ' aria-label="' + iso + (availableSet.has(iso) ? '，离线未缓存' : '，无数据') + '">' + day + '</button>';
       }
     }
     gridEl.innerHTML = html;
@@ -153,13 +153,15 @@ const renderCalendar = (function () {
     dialog.style.top = Math.round(top) + 'px';
   }
 
-  function renderCalendar(date) {
+  function renderCalendar(date = state.selected) {
     state.selected = date;
     renderTrigger();
     if (dialog.open) {
+      const focused = document.activeElement.dataset.owcalDate;
       renderStatus();
       renderReturnButton();
       renderGrid();
+      if (focused) (gridEl.querySelector(`[data-owcal-date="${focused}"]`) || dialog.querySelector('button:enabled'))?.focus();
     }
   }
 

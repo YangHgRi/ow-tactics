@@ -168,7 +168,13 @@ def build(path, output):
         raise ValueError('Missing embedded matchup data')
     output.parent.mkdir(parents=True, exist_ok=True)
     if not explicit and archives:
-        shutil.copyfile(ROOT / 'assets' / 'preview.png', output.parent / 'preview.png')
+        for asset in ('preview.png', 'icon-192.png', 'icon-512.png', 'maskable-512.png'):
+            shutil.copyfile(ROOT / 'assets' / asset, output.parent / asset)
+        for resource in ('sw.js', 'manifest.webmanifest'):
+            shutil.copyfile(ROOT / 'src' / resource, output.parent / resource)
+        page = page.replace('<!-- app-links -->',
+                            '<link rel="manifest" href="manifest.webmanifest">\n'
+                            '<link rel="apple-touch-icon" href="icon-192.png">')
     for archive in archives[:-1]:
         dest = output.parent / 'data' / archive.relative_to(DATA)
         dest.parent.mkdir(parents=True, exist_ok=True)

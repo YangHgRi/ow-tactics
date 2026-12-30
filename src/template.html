@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#17181b">
+<!-- app-links -->
 <title>英雄克制速查 · OW Tactics</title>
 <meta name="description" content="守望先锋 5V5 英雄克制速查，按职责查看对位指数，支持历史数据回溯。">
 <link rel="canonical" href="https://henry-yang.top/ow-tactics/">
@@ -266,6 +268,11 @@
       <div class="meta" id="meta-pills"></div>
       <div class="legend" id="legend" aria-label="图例"></div>
     </div>
+    <span id="offline" hidden title="已离线，仅可查看本地数据" role="img" aria-label="离线">
+      <svg width="15" height="15" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true">
+        <path d="M1 7Q3 5 5 5M9 4Q15 4 19 7M4 11Q6 9 9 9M7 14Q10 12 13 14M10 16v2M2 2l16 16"/>
+      </svg>
+    </span>
     __CALENDAR_HTML__
   </div>
 </header>
@@ -323,6 +330,7 @@ __SHEET_HTML__
 
   const defaultWeeks = META.window_weeks;
   if (location.protocol === 'file:') DATA.dates = [DATA.snapshot.date];
+  __OFFLINE_JS__
   __CALENDAR_JS__
   __SHEET_JS__
 
@@ -370,12 +378,8 @@ __SHEET_HTML__
     renderCalendar(date);
     el.detail.innerHTML = '<p class="notice" role="status">正在加载 ' + esc(date) + '…</p>';
     try {
-      const path = `data/${date.slice(0,4)}/${date.slice(5,7)}/${date}.json`;
-      const response = await fetch(path, {signal:request.signal});
-      if (!response.ok) throw Error(response.status);
-      const snapshot = await response.json();
+      const snapshot = await getArchive(date, request.signal);
       if (request.signal.aborted) return;
-      if (snapshot.date !== date || !Number.isFinite(Date.parse(snapshot.collected_at))) throw Error('Invalid archive');
       pending = null;
       useSnapshot(snapshot);
     } catch (error) {
@@ -693,6 +697,7 @@ __SHEET_HTML__
   renderLegend();
   renderRoster();
   useSnapshot(DATA.snapshot);
+  enableOffline();
 })();
 </script>
 </body>

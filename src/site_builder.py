@@ -163,7 +163,8 @@ def render(snapshot: dict, dates: list[str]) -> str:
             token = f"__{component.upper()}_{ext.upper()}__"
             content = (SRC_DIR / f"{component}.{ext}").read_text(encoding="utf-8")
             template = template.replace(token, content)
-    template = template.replace("__NAVIGATION_JS__", (SRC_DIR / "navigation.js").read_text(encoding="utf-8"))
+    for script in ("navigation", "offline"):
+        template = template.replace(f"__{script.upper()}_JS__", (SRC_DIR / f"{script}.js").read_text(encoding="utf-8"))
     payload = _build_data(snapshot)
     payload["dates"] = dates
     return template.replace(PLACEHOLDER, _serialize_data(payload), 1)

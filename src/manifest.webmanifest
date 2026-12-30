@@ -1,0 +1,16 @@
+{
+  "name": "OW Tactics",
+  "short_name": "OW Tactics",
+  "lang": "zh-CN",
+  "description": "守望先锋英雄克制速查",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e0f12",
+  "theme_color": "#17181b",
+  "icons": [
+    {"src":"icon-192.png", "sizes":"192x192", "type":"image/png"},
+    {"src":"icon-512.png", "sizes":"512x512", "type":"image/png"},
+    {"src":"maskable-512.png", "sizes":"512x512", "type":"image/png", "purpose":"maskable"}
+  ]
+}
