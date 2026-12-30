@@ -96,17 +96,13 @@
   }
   .meta, .legend, .legend-item { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:12px; }
   .meta { flex-wrap:wrap; gap:6px 10px; }
-  .meta-link { color:var(--accent); text-decoration:none; }
-  .meta-link:hover { text-decoration:underline; }
+  .links, .sources { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
+  .links { justify-content:space-between; border-top:1px solid var(--border); padding-top:12px; color:var(--muted); font-size:13px; }
+  .links a { color:var(--accent); text-decoration:none; }
+  .links a:hover { text-decoration:underline; }
   .legend { flex-wrap:wrap; gap:12px; }
   .legend-sep { width:1px; height:12px; background:var(--border); }
   .sig-key, .conf-key { color:var(--text); font-weight:700; }
-  .brief-panel { margin:0 0 12px; background:var(--surface); border:1px solid var(--border); border-radius:3px; padding:8px 12px; color:var(--muted); font-size:12px; }
-  .brief-panel summary { cursor:pointer; color:var(--text); font-weight:650; user-select:none; }
-  .brief-panel summary:hover { color:var(--accent); }
-  .brief-panel ul { margin:8px 0 2px; padding-left:18px; }
-  .brief-panel li + li { margin-top:3px; }
-  .brief-panel b { color:var(--accent); }
   .legend-label { color:var(--text); }
   .page { max-width:1440px; margin:auto; padding:14px 24px; }
   .workspace { display:grid; grid-template-columns:300px minmax(0,1fr); gap:14px; align-items:start; }
@@ -186,7 +182,7 @@
         </svg>
       </span>
       <div class="brand-text">
-        <span class="brand-kicker">COUNTERWATCH <span class="dot"></span> <span id="mode"></span> <span class="dot"></span> <span id="rankScope"></span></span>
+        <span class="brand-kicker">OW TACTICS <span class="dot"></span> <span id="mode"></span> <span class="dot"></span> <span id="rankScope"></span></span>
         <h1>英雄克制速查</h1>
       </div>
     </div>
@@ -198,15 +194,6 @@
 </header>
 
 <main class="page">
-  <details class="brief-panel">
-    <summary>简要说明</summary>
-    <ul>
-      <li>分数是 CounterWatch 对位指数，不是胜率；这里只展示严格大于 +1 的正向对位，严父、孝子两侧使用同一分数。</li>
-      <li>数据支持度标为 L（Limited，样本有限）/ G / H / VH，L 与其他等级一样按分数排序展示。</li>
-      <li>数据来自 CounterWatch 5V5 全分段，采用近26周窗口；每个对位至少需要 50 名不同玩家参与。</li>
-      <li>最近采集：<time id="collected-at"></time>（北京时间）</li>
-    </ul>
-  </details>
   <div class="workspace">
     <section class="roster-panel" aria-label="英雄列表">
       <nav class="role-tabs" id="role-tabs" aria-label="职责"></nav>
@@ -217,6 +204,12 @@
   </div>
 
 </main>
+<footer class="page">
+  <div class="links">
+    <div class="sources">数据来源 <a id="cw-source" target="_blank" rel="noopener noreferrer">CounterWatch ↗</a></div>
+    <a href="https://github.com/YangHgRi/ow-tactics" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+  </div>
+</footer>
 
 <script type="application/json" id="cw-data">__COUNTERWATCH_DATA__</script>
 <script>
@@ -295,15 +288,14 @@
     var sourceUrl = META.source_url || 'https://www.counterwatch.gg/stats/overwatch/counters';
     var sourceDate = META.source_date || META.snapshot_date || '';
     var weeks = META.window_weeks || 26;
-    var collected = document.getElementById('collected-at');
-    collected.dateTime = META.collected_at;
-    collected.textContent = new Date(META.collected_at).toLocaleString('sv-SE', {
+    document.getElementById('cw-source').href = sourceUrl;
+    var collected = new Date(META.collected_at).toLocaleString('sv-SE', {
       timeZone: 'Asia/Shanghai', dateStyle: 'short', timeStyle: 'medium'
     });
     el.meta.innerHTML =
-      '<span title="CounterWatch 更新这批克制数据的日期。本站采集时间见「简要说明」。">数据更新 ' + esc(sourceDate) + '</span>' +
-      '<span title="克制指数根据数据更新日前最近 ' + esc(weeks) + ' 周的对局计算，并非只统计当前版本。">统计周期 ' + esc(weeks) + ' 周</span>' +
-      '<a class="meta-link" title="在新标签页查看 CounterWatch 的守望先锋英雄克制数据" href="' + esc(sourceUrl) + '" target="_blank" rel="noopener noreferrer">CounterWatch 原站 ↗</a>';
+      '<span title="CounterWatch 更新这批克制数据的日期">数据更新 ' + esc(sourceDate) + '</span>' +
+      '<time datetime="' + esc(META.collected_at) + '" title="本站采集时间：' + esc(collected) + '（北京时间）">最近采集 ' + esc(collected.slice(5, 16)) + '</time>' +
+      '<span title="克制指数所依据的对局数据时间范围">统计周期 ' + esc(weeks) + ' 周</span>';
   }
 
   function renderLegend() {
@@ -315,9 +307,9 @@
     });
     if (!signalValues.length && CONFIG.signal_none_label) signalValues.push(CONFIG.signal_none_label);
     var signals = {
-      '单挑': '两名英雄直接交手时，克制方更常击杀对方。',
-      '团战': '双方英雄同时在场时，被克制方更容易在团战中阵亡。',
-      '混合': '克制方在直接交手和团战中都占优。'
+      '单挑': '在双方直接击杀交换中占优',
+      '团战': '在双方同时参与的团战中占优',
+      '混合': '在单挑和团战中均占优'
     };
     var signalHtml = signalValues.map(function (v) {
       return '<span class="sig-key" title="' + esc(signals[v] || v) + '">' + esc(v) + '</span>';
@@ -325,19 +317,19 @@
 
     var levels = CONFIG.confidence_levels || [];
     var shortLabels = CONFIG.confidence_short_labels || {};
-    var support = { L: '有限', G: '良好', H: '高', VH: '很高' };
+    var confidence = { L: '有限', G: '良好', H: '高', VH: '极高' };
     var confHtml = levels.map(function (lvl) {
       var code = shortLabels[lvl];
-      return '<span class="conf-key" title="数据支持度：' + esc(support[code]) + '（' + esc(lvl) + '）">' + esc(code) + '</span>';
+      return '<span class="conf-key" title="置信度：' + esc(confidence[code]) + '（' + esc(lvl) + '）">' + esc(code) + '</span>';
     }).join('');
 
     el.legend.innerHTML =
       '<span class="legend-item">' +
-        '<span class="legend-label" title="这组克制关系的优势主要体现在哪种交战场景中。">信号</span>' + signalHtml +
+        '<span class="legend-label" title="克制优势的主要来源">信号</span>' + signalHtml +
       '</span>' +
       '<span class="legend-sep" aria-hidden="true"></span>' +
       '<span class="legend-item">' +
-        '<span class="legend-label" title="反映有多少玩家贡献了这组对位的数据，不代表克制强弱。">支持度</span>' + confHtml +
+        '<span class="legend-label" title="基于参与统计的玩家数量，反映评分的可靠程度">置信度</span>' + confHtml +
       '</span>';
   }
 
@@ -385,8 +377,8 @@
     var target = HEROES[entry.slug];
     if (!target) return '';
     var signalHtml = entry.signal ? '<span class="entry-tag">' + esc(entry.signal) + '</span>' : '';
-    var confTitle = '数据支持：' + (entry.confidence || '') + '（' + (entry.confidence_short || '') + '）' + (entry.players ? '，参与玩家 ' + entry.players : '');
-    var aria = entry.zh + '，分数 ' + fmtScore(entry.score) + '，' + (entry.signal || CONFIG.signal_none_label || '无信号') + '，' + confTitle;
+    var confTitle = '样本人数：' + entry.players;
+    var aria = entry.zh + '，分数 ' + fmtScore(entry.score) + '，' + (entry.signal || CONFIG.signal_none_label || '无信号') + '，置信度 ' + entry.confidence_short + '，' + confTitle;
     return '<button type="button" class="entry" data-jump="' + esc(entry.slug) + '" aria-label="' + esc(aria) + '，查看该英雄">' +
       '<img class="entry-portrait" src="' + esc(target.portrait) + '" alt="" width="38" height="38" loading="lazy" decoding="async">' +
       '<span class="entry-main">' +
@@ -432,7 +424,7 @@
       '</div>';
     }).join('');
     return '<section class="direction-block dir-' + esc(dir) + '" aria-label="' + esc(badge + '：' + title) + '">' +
-      '<h3 class="direction-badge">' + esc(badge) + '</h3>' +
+      '<h3 class="direction-badge" title="仅展示克制指数大于 ' + esc(CONFIG.min_exclusive_score) + ' 的对位">' + esc(badge) + '</h3>' +
       '<div class="role-columns">' + cols + '</div>' +
     '</section>';
   }

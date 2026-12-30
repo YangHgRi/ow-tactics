@@ -1,6 +1,6 @@
 # OW Tactics
 
-[英雄克制速查](https://yanghgri.github.io/ow-tactics/) · 守望先锋 5V5，全分段。按职责选择英雄，查看克制他的对手和他克制的对手。分数是对位指数，不是胜率。页面只显示绝对值大于 1 的对位，L 表示数据支持有限。
+[英雄克制速查](https://yanghgri.github.io/ow-tactics/) · 守望先锋 5V5，全分段。按职责选择英雄，查看克制他的对手和他克制的对手。页面仅展示克制指数大于 1 的对位，分数越高，克制越强。L、G、H、VH 表示由低到高的置信度。
 
 非官方、非商业项目。Data: [counterwatch.gg](https://www.counterwatch.gg/stats/overwatch/heroes) · [评分方法](https://www.counterwatch.gg/llms-full.txt)
 
@@ -26,4 +26,4 @@ python src/main.py update
 python src/main.py build
 ```
 
-`data/counters/YYYY/MM/YYYY-MM-DD.json` 按源站日期归档，`collected_at` 是实际采集时间。每组英雄按 slug 排序，正分表示 `a` 克制 `b`，负分相反。`a_vs_b` 和 `b_vs_a` 各自保存该方向的信号、支持度和参与人数。未配置中文资料或头像的英雄保留在归档中，不参与页面展示。
+`data/counters/YYYY/MM/YYYY-MM-DD.json` 按源站日期归档，`collected_at` 是实际采集时间。每组英雄按 slug 排序，正分表示 `a` 克制 `b`，负分相反。`a_vs_b` 和 `b_vs_a` 各自保存该方向的信号、置信度和参与人数。未配置中文资料或头像的英雄保留在归档中，不参与页面展示。
