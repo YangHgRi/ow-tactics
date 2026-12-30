@@ -54,6 +54,14 @@ const renderCalendar = (function () {
       trigger.setAttribute('aria-label', '数据日期 ' + selected + '，' + statusText + '，点击选择其他日期');
       trigger.title = '数据日期 ' + selected + ' · ' + statusText + '，点击切换日期';
     }
+    const days = Math.floor((Date.now() - Date.parse(latestDate)) / 86400000);
+    if (isLatest && days >= 3) {
+      trigger.dataset.stale = days >= 7 ? 'week' : 'days';
+      trigger.title += `，距今 ${days} 天`;
+      trigger.setAttribute('aria-label', trigger.title);
+    } else {
+      delete trigger.dataset.stale;
+    }
   }
 
   function renderStatus() {
@@ -229,5 +237,8 @@ const renderCalendar = (function () {
     if (dialog.open) positionDialog();
   }, true);
 
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) renderTrigger();
+  });
   return renderCalendar;
 })();

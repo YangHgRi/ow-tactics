@@ -2,9 +2,21 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<title>守望先锋 · 英雄克制速查</title>
+<title>英雄克制速查 · OW Tactics</title>
+<meta name="description" content="守望先锋 5V5 英雄克制速查，按职责查看对位指数，支持历史数据回溯。">
+<link rel="canonical" href="https://henry-yang.top/ow-tactics/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OW Tactics">
+<meta property="og:title" content="OW Tactics · 守望先锋英雄克制速查">
+<meta property="og:description" content="按职责查看英雄克制关系，支持历史数据回溯。">
+<meta property="og:url" content="https://henry-yang.top/ow-tactics/">
+<meta property="og:image" content="https://henry-yang.top/ow-tactics/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OW Tactics 守望先锋英雄克制速查">
+<meta name="twitter:card" content="summary_large_image">
  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffce00'/%3E%3Cpath d='M16 5 26 9v6q0 7-10 12Q6 22 6 15V9Z' fill='%23101114'/%3E%3Cpath d='m16 10 5 6-5 6-5-6Z' fill='%23ffce00'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -201,6 +213,35 @@
   }
   __CALENDAR_CSS__
   __SHEET_CSS__
+  body { padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .journey { position:relative; z-index:1; display:flex; gap:3px; }
+  .journey button { width:32px; height:36px; border:1px solid var(--border); border-radius:5px; font:22px/1 sans-serif; }
+  .journey button:disabled { opacity:.35; cursor:default; }
+  .journey button:enabled:hover { color:var(--accent); }
+  .detail-info { min-width:0; }
+  .en-name { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .back { flex:none; }
+  @media (max-width:480px) {
+    .detail-hero { gap:6px; }
+    .detail-portrait { width:36px; }
+    .detail-name { font-size:16px; }
+    .journey button { width:28px; }
+  }
+  @media (max-height:500px) and (orientation:landscape) {
+    .topbar-inner, .page { padding-block:4px; }
+    .detail-panel { padding-block:6px; }
+    .detail-portrait { width:36px; }
+    .filters { margin-top:3px; }
+    .filters button { min-height:34px; }
+    .hero-grid { grid-template-columns:repeat(auto-fill,minmax(52px,1fr)); }
+    dialog.sheet, .sheet-surface { max-height:94dvh; }
+    dialog.sheet { max-width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right)); }
+    .owcal-day { height:30px; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .sheet-surface:not(.is-dragging) { transition:none; }
+    * { scroll-behavior:auto; }
+  }
 </style>
 </head>
 <body>
@@ -367,11 +408,6 @@ __SHEET_HTML__
     return list.filter(function (h) { return h.subrole_zh === state.subrole; });
   }
 
-  function ensureSelection() {
-    var list = visibleHeroes();
-    var exists = list.some(function (h) { return h.slug === state.hero; });
-    if (!exists) state.hero = list.length ? list[0].slug : null;
-  }
 
   function renderMeta() {
     document.getElementById('mode').textContent = META.mode || '5V5';
@@ -525,9 +561,12 @@ __SHEET_HTML__
   function renderDetail() {
     if (pending) return;
     const hero = HEROES[state.hero];
+    const context = META.source_date === DATA.snapshot.date ? '英雄克制速查' : META.source_date;
+    document.title = `${hero.zh} · ${context} · OW Tactics`;
     const header = `<div class="detail-hero role-${hero.role}">
+      ${historyButtons()}
       <div class="detail-portrait"><img src="${esc(hero.portrait)}" alt="" width="104" height="104"></div>
-      <div class="detail-info"><h2 class="detail-name">${esc(hero.zh)}</h2>
+      <div class="detail-info"><h2 class="detail-name" tabindex="-1">${esc(hero.zh)}</h2>
         <span class="en-name">${esc(hero.en)}</span></div>
       <span class="role-chip">${esc(hero.role_zh)} · ${esc(hero.subrole_zh)}</span>
       <button class="back" aria-haspopup="dialog">更换英雄 ›</button></div>`;
@@ -570,37 +609,17 @@ __SHEET_HTML__
     }
   }
 
-  function chooseHero(slug, resetRoster = true) {
-    if (!Object.hasOwn(HEROES, slug)) return;
-    if (resetRoster) state.subrole = 'all';
-    state.hero = slug;
-    state.role = HEROES[slug].role;
-    state.expanded = {};
-    preference('hero', slug);
-    renderRoster();
-    renderDetail();
-    if (el.detail.getBoundingClientRect().top < 0) el.detail.scrollIntoView();
-  }
-
-  function browseRoster() {
-    if (!stacked.matches) {
-      const previous = state.hero;
-      ensureSelection();
-      if (previous !== state.hero) {
-        preference('hero', state.hero);
-        state.expanded = {};
-        renderDetail();
-      }
-    }
-    renderRoster();
-  }
+  const initialAnchor = location.hash.slice(1);
+  __NAVIGATION_JS__
 
   el.roleTabs.addEventListener('click', e => {
     const btn = e.target.closest('[data-role]');
     if (!btn || btn.dataset.role === state.role) return;
     state.role = btn.dataset.role;
     state.subrole = 'all';
-    browseRoster();
+    rosterScroll = 0;
+    sheetBody.scrollTop = 0;
+    renderRoster();
     focusButton(el.roleTabs, 'data-role', state.role);
   });
 
@@ -608,7 +627,9 @@ __SHEET_HTML__
     const btn = e.target.closest('[data-subrole]');
     if (!btn || btn.dataset.subrole === state.subrole) return;
     state.subrole = btn.dataset.subrole;
-    browseRoster();
+    rosterScroll = 0;
+    sheetBody.scrollTop = 0;
+    renderRoster();
     focusButton(el.subroles, 'data-subrole', state.subrole);
   });
 
@@ -616,7 +637,7 @@ __SHEET_HTML__
     const btn = e.target.closest('[data-hero]');
     if (!btn) return;
     if (stacked.matches) closeSheet();
-    chooseHero(btn.dataset.hero, false);
+    chooseHero(btn.dataset.hero);
   });
 
   document.getElementById('info').onclick = () => openSheet('info');
@@ -624,10 +645,8 @@ __SHEET_HTML__
     const btn = e.target.closest('button');
     if (!btn) return;
     const {dir, filter, players, dateAction, jump} = btn.dataset;
+    if (btn.dataset.step) return history.go(Number(btn.dataset.step));
     if (btn.matches('.back')) {
-      state.role = HEROES[state.hero].role;
-      state.subrole = 'all';
-      renderRoster();
       openSheet('roster');
       return;
     }
@@ -643,7 +662,7 @@ __SHEET_HTML__
     }
     if (players) return openSheet('sample', players);
     if (dateAction) return selectDate(dateAction);
-    if (jump) return chooseHero(jump);
+    if (jump) return chooseHero(jump, true);
     var toggle = e.target.closest('button[data-toggle]');
     if (toggle) {
       var key = toggle.getAttribute('data-toggle');
@@ -663,17 +682,11 @@ __SHEET_HTML__
     }
   });
 
-  stacked.addEventListener('change', () => {
-    closeSheet();
-    state.role = HEROES[state.hero].role;
-    state.subrole = 'all';
-    renderRoster();
-  });
+  stacked.addEventListener('change', closeSheet);
   narrow.addEventListener('change', renderDetail);
-  window.addEventListener('hashchange', () => chooseHero(location.hash.slice(1)));
   const savedFilter = preference('filter');
   if (ROLE_CODES.includes(savedFilter)) state.filter = savedFilter;
-  state.hero = [location.hash.slice(1), preference('hero')].find(slug => Object.hasOwn(HEROES, slug))
+  state.hero = [initialAnchor, preference('hero')].find(slug => Object.hasOwn(HEROES, slug))
     || ROLE_HEROES[ROLE_CODES[0]][0].slug;
   state.role = HEROES[state.hero].role;
   preference('hero', state.hero);

@@ -26,6 +26,10 @@
   cursor: pointer;
   transition: background-color .12s ease, border-color .12s ease;
 }
+.owcal-trigger:not([data-stale]) .owcal-warning,
+.owcal-trigger[data-stale] .owcal-icon { display:none; }
+.owcal-warning { color:var(--accent); flex:none; }
+.owcal-trigger[data-stale="week"] .owcal-warning { color:#ff6666; }
 .owcal-trigger:hover {
   background: #23252b;
   border-color: #4a4d53;

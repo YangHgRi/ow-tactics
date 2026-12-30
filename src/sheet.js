@@ -12,6 +12,7 @@
   };
   const confidenceNames = { L:'有限', G:'良好', H:'高', VH:'极高' };
   let sheetDrag = null;
+  let rosterScroll = null;
 
   function collectedTime() {
     return new Date(META.collected_at).toLocaleString('sv-SE', {
@@ -37,11 +38,15 @@
     else sheetBody.innerHTML = kind === 'info' ? sheetInfoHtml() :
       `<div class="sheet-sample"><strong class="sheet-sample-value">${Number(players).toLocaleString('zh-CN')}</strong>名玩家参与该对位统计</div>`;
     sheetEl.showModal();
-    sheetBody.scrollTop = 0;
+    sheetBody.scrollTop = kind === 'roster' ? rosterScroll ?? 0 : 0;
+    if (kind === 'roster' && rosterScroll === null) {
+      el.heroGrid.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+    }
   }
 
   function closeSheet() {
     if (!sheetEl.open) return;
+    if (sheetBody.contains(sheetRoster)) rosterScroll = sheetBody.scrollTop;
     sheetEl.close();
     if (sheetBody.contains(sheetRoster)) document.querySelector('.workspace').prepend(sheetRoster);
     sheetDrag = null;
