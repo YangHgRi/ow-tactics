@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>守望先锋 · 英雄克制速查</title>
+ <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffce00'/%3E%3Cpath d='M16 5 26 9v6q0 7-10 12Q6 22 6 15V9Z' fill='%23101114'/%3E%3Cpath d='m16 10 5 6-5 6-5-6Z' fill='%23ffce00'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #101114;
+    --surface: #17181b;
+    --border: #303235;
+    --text: #f4f4f4;
+    --muted: #a1a1a6;
+    --faint: #77797e;
+    --accent: #ffce00;
+    --font-sans: "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button { font-family: inherit; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  img { max-width: 100%; }
+  [hidden] { display: none !important; }
+
+  /* Role color tokens */
+  .role-T { --role-color: #5b9dff; --role-soft: rgba(91, 157, 255, .14); --role-line: rgba(91, 157, 255, .55); }
+  .role-C { --role-color: #ff7a59; --role-soft: rgba(255, 122, 89, .14); --role-line: rgba(255, 122, 89, .55); }
+  .role-S { --role-color: #3ddc97; --role-soft: rgba(61, 220, 151, .14); --role-line: rgba(61, 220, 151, .55); }
+
+  /* Direction tokens */
+  .dir-countered { --dir-color: #ff7d8c; --dir-soft: rgba(255, 107, 125, .13); --dir-line: rgba(255, 107, 125, .45); }
+  .dir-counterer { --dir-color: #6ee7b7; --dir-soft: rgba(61, 220, 151, .12); --dir-line: rgba(61, 220, 151, .42); }
+
+  /* Compact nonsticky header */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 18px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    flex: none;
+    border-radius: 4px;
+    display: grid;
+    place-items: center;
+    color: #101114;
+    background: var(--accent);
+  }
+  .brand-mark svg { width: 20px; height: 20px; display: block; }
+  .brand-kicker {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    font-size: 9.5px;
+    letter-spacing: .14em;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .brand-kicker .dot { width: 3px; height: 3px; border-radius: 50%; background: var(--faint); }
+  .brand h1 { margin: 1px 0 0; font-size: 17px; line-height: 1.15; font-weight: 800; letter-spacing: -.01em; }
+  .header-side {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    min-width: 0;
+  }
+  .meta, .legend, .legend-item { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:12px; }
+  .meta { flex-wrap:wrap; gap:6px 10px; }
+  .meta-link { color:var(--accent); text-decoration:none; }
+  .meta-link:hover { text-decoration:underline; }
+  .legend { flex-wrap:wrap; gap:12px; }
+  .legend-sep { width:1px; height:12px; background:var(--border); }
+  .sig-key, .conf-key { color:var(--text); font-weight:700; }
+  .brief-panel { margin:0 0 12px; background:var(--surface); border:1px solid var(--border); border-radius:3px; padding:8px 12px; color:var(--muted); font-size:12px; }
+  .brief-panel summary { cursor:pointer; color:var(--text); font-weight:650; user-select:none; }
+  .brief-panel summary:hover { color:var(--accent); }
+  .brief-panel ul { margin:8px 0 2px; padding-left:18px; }
+  .brief-panel li + li { margin-top:3px; }
+  .brief-panel b { color:var(--accent); }
+  .legend-label { color:var(--text); }
+  .page { max-width:1440px; margin:auto; padding:14px 24px; }
+  .workspace { display:grid; grid-template-columns:300px minmax(0,1fr); gap:14px; align-items:start; }
+  .roster-panel, .detail-panel { background:var(--surface); border:1px solid var(--border); border-radius:3px; padding:12px; min-width:0; }
+  .roster-panel { position:sticky; top:8px; }
+  .detail-panel:focus { outline:none; }
+  button { background:none; color:inherit; border:0; padding:0; cursor:pointer; }
+  button:hover { background:#ffffff0c; }
+  .role-tabs { display:flex; border-bottom:1px solid var(--border); }
+  .role-tab { flex:1; padding:9px 0; color:var(--muted); border-bottom:2px solid transparent; font-size:14px; font-weight:700; }
+  .role-tab[aria-pressed=true] { background:var(--role-soft); color:var(--role-color); border-color:currentColor; }
+  .role-code { color:var(--role-color); margin-right:6px; font-weight:800; }
+  .subroles { display:flex; flex-wrap:wrap; gap:4px; margin:10px 0; }
+  .subrole-chip { font-size:12px; padding:5px 6px; color:var(--muted); border-radius:2px; }
+  .subrole-chip.is-active { background:#ffce0019; color:var(--accent); }
+  .hero-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px 5px; }
+  .hero-card-btn { display:grid; justify-items:center; gap:3px; padding:3px 0; border-radius:3px; }
+  .hero-card-btn.is-active { background:var(--role-soft); box-shadow:inset 0 0 0 1px var(--role-color); }
+  .hero-portrait { width:54px; max-width:92%; }
+  .hero-portrait img, .detail-portrait img { display:block; width:100%; height:auto; aspect-ratio:1; object-fit:cover; border-radius:3px; }
+  .hero-name { font-size:12px; line-height:16px; }
+  .detail-hero { display:flex; align-items:center; gap:12px; }
+  .detail-portrait { width:48px; flex:none; }
+  .detail-name { font-size:20px; line-height:1.25; margin:0; }
+  .en-name, .role-chip, .back { font-size:12px; color:var(--muted); }
+  .role-chip { margin-left:auto; color:var(--role-color); }
+  .back { display:none; }
+  .direction-block { margin-top:10px; border-top:1px solid var(--border); position:relative; }
+  .direction-badge { position:absolute; top:6px; left:4px; margin:0; color:var(--dir-color); font-size:15px; }
+  .role-columns { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .role-col { min-width:0; padding:0 8px; }
+  .role-col + .role-col { border-left:1px solid var(--border); }
+  .role-col-head { text-align:center; padding:8px 0; font-weight:650; font-size:13px; }
+  .col-empty { text-align:center; color:var(--muted); }
+  .entry { display:flex; align-items:center; gap:9px; width:100%; height:44px; padding:4px; border-top:1px solid var(--border); text-align:left; }
+  .entry-portrait { width:32px; height:32px; border-radius:2px; object-fit:cover; }
+  .entry-main { flex:1; min-width:0; }
+  .entry-name { font-size:14px; font-weight:650; }
+  .entry-tag, .entry-conf { font-size:11px; color:var(--muted); }
+  .entry-tag { margin-left:7px; }
+  .track { display:block; margin-top:5px; height:3px; background:var(--border); }
+  .track i { display:block; height:100%; background:var(--accent); }
+  .entry-score { width:44px; text-align:right; font-weight:750; font-size:14px; color:var(--accent); font-variant-numeric:tabular-nums; line-height:1.2; }
+  .entry-conf { display:block; font-weight:500; margin-top:2px; }
+  .entry-toggle { width:100%; border-top:1px solid var(--border); color:var(--muted); padding:7px; font-size:12px; }
+  .entry-toggle:hover, .back:hover { color:var(--accent); }
+  @media (max-height:700px) { .roster-panel { position:static; } }
+  @media (max-width:1100px) {
+    .workspace { grid-template-columns:1fr; }
+    .roster-panel { position:static; }
+    .hero-grid { grid-template-columns:repeat(auto-fill,minmax(65px,1fr)); }
+    .back { display:block; padding:8px; color:var(--accent); }
+  }
+  @media (max-width:760px) {
+    .page, .topbar-inner { padding:10px; }
+    .header-side { justify-content:flex-start; }
+    .role-columns { grid-template-columns:1fr; }
+    .role-col { padding:0; }
+    .role-col + .role-col { border-left:none; border-top:1px solid var(--border); }
+    .direction-badge { position:sticky; top:0; background:var(--surface); padding:6px 0; }
+    .role-col-head { text-align:left; }
+    .role-chip { display:none; }
+    .back { margin-left:auto; }
+    .hero-grid { grid-template-columns:repeat(auto-fill,minmax(62px,1fr)); }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2.5 4.5 5.8v5.7c0 4.7 3.1 8 7.5 9.8 4.4-1.8 7.5-5.1 7.5-9.8V5.8L12 2.5Z"/>
+          <circle cx="12" cy="11" r="2.6"/>
+          <path d="M12 6.6v1.8M12 13.6v1.8M7.6 11h1.8M14.6 11h1.8"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <span class="brand-kicker">COUNTERWATCH <span class="dot"></span> <span id="mode"></span> <span class="dot"></span> <span id="rankScope"></span></span>
+        <h1>英雄克制速查</h1>
+      </div>
+    </div>
+    <div class="header-side">
+      <div class="meta" id="meta-pills"></div>
+      <div class="legend" id="legend" aria-label="图例"></div>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <details class="brief-panel">
+    <summary>简要说明</summary>
+    <ul>
+      <li>分数是 CounterWatch 对位指数，不是胜率；这里只展示严格大于 +1 的正向对位，严父、孝子两侧使用同一分数。</li>
+      <li>数据支持度标为 L（Limited，样本有限）/ G / H / VH，L 与其他等级一样按分数排序展示。</li>
+      <li>数据来自 CounterWatch 5V5 全分段，采用近26周窗口；每个对位至少需要 50 名不同玩家参与。</li>
+    </ul>
+  </details>
+  <div class="workspace">
+    <section class="roster-panel" aria-label="英雄列表">
+      <nav class="role-tabs" id="role-tabs" aria-label="职责"></nav>
+      <div class="subroles" id="subroles" role="group" aria-label="子职责"></div>
+      <div class="hero-grid" id="hero-grid"></div>
+    </section>
+    <section class="detail-panel" id="detail" tabindex="-1" aria-live="polite" aria-label="克制关系"></section>
+  </div>
+
+</main>
+
+<script type="application/json" id="cw-data">__COUNTERWATCH_DATA__</script>
+<script>
+(function () {
+  'use strict';
+
+  var DATA = JSON.parse(document.getElementById('cw-data').textContent);
+  var ROLES = DATA.roles || [];
+  var HEROES = DATA.heroes || {};
+  var CONFIG = DATA.config || {};
+  var META = DATA.meta || {};
+  var ROLE_CODES = ROLES.map(function (r) { return r.code; });
+  var ROLE_BY_CODE = {};
+  var ROLE_HEROES = {};
+  ROLES.forEach(function (r) {
+    ROLE_BY_CODE[r.code] = r;
+    ROLE_HEROES[r.code] = (r.hero_slugs || []).map(function (slug) { return HEROES[slug]; }).filter(Boolean);
+  });
+
+  var LIST_LIMIT = 5;
+  var stacked = window.matchMedia('(max-width:1100px)');
+  var maxScore = 1;
+  Object.values(HEROES).forEach(function (hero) {
+    ROLE_CODES.forEach(function (code) {
+      (hero.countered[code] || []).forEach(function (entry) {
+        maxScore = Math.max(maxScore, entry.score);
+      });
+    });
+  });
+  var state = {
+    role: ROLE_CODES[0] || 'T',
+    subrole: 'all',
+    hero: null,
+    expanded: {}
+  };
+
+  var el = {
+    meta: document.getElementById('meta-pills'),
+    legend: document.getElementById('legend'),
+    roleTabs: document.getElementById('role-tabs'),
+    subroles: document.getElementById('subroles'),
+    heroGrid: document.getElementById('hero-grid'),
+    detail: document.getElementById('detail')
+  };
+
+  function esc(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function fmtScore(value) {
+    var n = Number(value);
+    if (!isFinite(n)) return String(value == null ? '' : value);
+    return (n >= 0 ? '+' : '') + n.toFixed(1);
+  }
+
+  function visibleHeroes() {
+    var list = ROLE_HEROES[state.role] || [];
+    if (state.subrole === 'all') return list;
+    return list.filter(function (h) { return h.subrole_zh === state.subrole; });
+  }
+
+  function ensureSelection() {
+    var list = visibleHeroes();
+    var exists = list.some(function (h) { return h.slug === state.hero; });
+    if (!exists) state.hero = list.length ? list[0].slug : null;
+  }
+
+  function renderMeta() {
+    document.getElementById('mode').textContent = META.mode || '5V5';
+    document.getElementById('rankScope').textContent = META.rank_scope || '全分段';
+    var sourceUrl = META.source_url || 'https://www.counterwatch.gg/stats/overwatch/counters';
+    var sourceDate = META.source_date || META.snapshot_date || '';
+    var weeks = META.window_weeks || 26;
+    el.meta.innerHTML =
+      '<span>源日期 ' + esc(sourceDate) + '</span>' +
+      '<span>近' + esc(weeks) + '周</span>' +
+      '<a class="meta-link" href="' + esc(sourceUrl) + '" target="_blank" rel="noopener noreferrer">CounterWatch 原站 ↗</a>';
+  }
+
+  function renderLegend() {
+    var signalValues = [];
+    var rawSignals = CONFIG.signal_labels || {};
+    Object.keys(rawSignals).forEach(function (k) {
+      var v = rawSignals[k];
+      if (v && signalValues.indexOf(v) === -1) signalValues.push(v);
+    });
+    if (!signalValues.length && CONFIG.signal_none_label) signalValues.push(CONFIG.signal_none_label);
+    var signalHtml = signalValues.map(function (v) {
+      return '<span class="sig-key">' + esc(v) + '</span>';
+    }).join('');
+
+    var levels = CONFIG.confidence_levels || [];
+    var shortLabels = CONFIG.confidence_short_labels || {};
+    var confHtml = levels.map(function (lvl) {
+      return '<span class="conf-key" title="' + esc(lvl) + '">' + esc(shortLabels[lvl]) + '</span>';
+    }).join('');
+
+    el.legend.innerHTML =
+      '<span class="legend-item">' +
+        '<span class="legend-label">信号</span>' + signalHtml +
+      '</span>' +
+      '<span class="legend-sep" aria-hidden="true"></span>' +
+      '<span class="legend-item">' +
+        '<span class="legend-label">支持度</span>' + confHtml +
+      '</span>';
+  }
+
+  function renderRoleTabs() {
+    el.roleTabs.innerHTML = ROLES.map(function (r) {
+      var active = r.code === state.role;
+      return '<button type="button" class="role-tab role-' + esc(r.code) + '" data-role="' + esc(r.code) + '" aria-pressed="' + active + '">' +
+        '<span class="role-code">' + esc(r.code) + '</span>' +
+        '<span class="role-tab-name">' + esc(r.zh) + '</span>' +
+      '</button>';
+    }).join('');
+  }
+
+  function renderSubroles() {
+    var role = ROLE_BY_CODE[state.role];
+    if (!role) { el.subroles.innerHTML = ''; return; }
+    var chips = [{ key: 'all', label: '全部', en: 'All' }];
+    (role.subroles || []).forEach(function (s) {
+      chips.push({ key: s.zh, label: s.zh, en: s.en || '' });
+    });
+    el.subroles.innerHTML = chips.map(function (ch) {
+      var active = state.subrole === ch.key;
+      return '<button type="button" class="subrole-chip' + (active ? ' is-active' : '') + '" data-subrole="' + esc(ch.key) + '" aria-pressed="' + active + '" title="' + esc(ch.en || ch.label) + '">' +
+        '<span>' + esc(ch.label) + '</span>' +
+      '</button>';
+    }).join('');
+  }
+
+  function renderHeroGrid() {
+    var list = visibleHeroes();
+    if (!list.length) {
+      el.heroGrid.innerHTML = '<p class="col-empty">该子职责下暂无英雄。</p>';
+      return;
+    }
+    el.heroGrid.innerHTML = list.map(function (h) {
+      var active = h.slug === state.hero;
+      return '<button type="button" class="hero-card-btn role-' + esc(h.role) + (active ? ' is-active' : '') + '" data-hero="' + esc(h.slug) + '" aria-pressed="' + active + '" title="' + esc(h.zh) + ' · ' + esc(h.subrole_zh) + '">' +
+        '<span class="hero-portrait"><img src="' + esc(h.portrait) + '" alt="' + esc(h.zh) + ' 头像" width="96" height="96" loading="lazy" decoding="async"></span>' +
+        '<span class="hero-name">' + esc(h.zh) + '</span>' +
+      '</button>';
+    }).join('');
+  }
+
+  function renderEntry(entry) {
+    var target = HEROES[entry.slug];
+    if (!target) return '';
+    var signalHtml = entry.signal ? '<span class="entry-tag">' + esc(entry.signal) + '</span>' : '';
+    var confTitle = '数据支持：' + (entry.confidence || '') + '（' + (entry.confidence_short || '') + '）' + (entry.players ? '，参与玩家 ' + entry.players : '');
+    var aria = entry.zh + '，分数 ' + fmtScore(entry.score) + '，' + (entry.signal || CONFIG.signal_none_label || '无信号') + '，' + confTitle;
+    return '<button type="button" class="entry" data-jump="' + esc(entry.slug) + '" aria-label="' + esc(aria) + '，查看该英雄">' +
+      '<img class="entry-portrait" src="' + esc(target.portrait) + '" alt="" width="38" height="38" loading="lazy" decoding="async">' +
+      '<span class="entry-main">' +
+        '<span class="entry-name">' + esc(entry.zh) + '</span>' + signalHtml +
+        '<span class="track"><i style="width:' + (100 * entry.score / maxScore) + '%"></i></span>' +
+      '</span>' +
+      '<span class="entry-score">' + esc(fmtScore(entry.score)) +
+        '<span class="entry-conf" title="' + esc(confTitle) + '">' + esc(entry.confidence_short) + '</span></span>' +
+    '</button>';
+  }
+
+  function renderDirection(hero, dir) {
+    var labels = CONFIG.labels || {};
+    var isCountered = dir === 'countered';
+    var badge = isCountered ? (labels.countered || '严父') : (labels.counterer || '孝子');
+    var title = isCountered ? ('克制 ' + hero.zh + ' 的对手') : ('被 ' + hero.zh + ' 克制的对手');
+    var cols = ROLE_CODES.map(function (code) {
+      var role = ROLE_BY_CODE[code] || { zh: code };
+      var items = (hero[dir] && hero[dir][code]) || [];
+      var body;
+      if (!items.length) {
+        body = '<p class="col-empty">—</p>';
+      } else {
+        var key = dir + ':' + code;
+        var expanded = !!state.expanded[key];
+        var rest = items.slice(LIST_LIMIT);
+        body = items.slice(0, LIST_LIMIT).map(renderEntry).join('');
+        if (rest.length) {
+          body += '<div class="entry-rest"' + (expanded ? '' : ' hidden') + '>' +
+              rest.map(renderEntry).join('') +
+            '</div>' +
+            '<button type="button" class="entry-toggle" data-toggle="' + esc(key) + '" aria-expanded="' + expanded + '">' +
+              (expanded ? '收起' : '展开其余 ' + rest.length + ' 个') +
+            '</button>';
+        }
+      }
+      return '<div class="role-col role-' + esc(code) + '">' +
+        '<div class="role-col-head">' +
+          '<span class="role-code">' + esc(code) + '</span>' +
+          '<span class="role-col-name">' + esc(role.zh) + '</span>' +
+        '</div>' +
+        '<div class="entry-list">' + body + '</div>' +
+      '</div>';
+    }).join('');
+    return '<section class="direction-block dir-' + esc(dir) + '" aria-label="' + esc(badge + '：' + title) + '">' +
+      '<h3 class="direction-badge">' + esc(badge) + '</h3>' +
+      '<div class="role-columns">' + cols + '</div>' +
+    '</section>';
+  }
+
+  function renderDetail() {
+    var hero = state.hero ? HEROES[state.hero] : null;
+    if (!hero) {
+      el.detail.innerHTML = '<div class="detail-empty"><p>请选择一名英雄查看克制关系。</p></div>';
+      return;
+    }
+    el.detail.innerHTML = '<div class="detail-inner">' +
+      '<div class="detail-hero role-' + esc(hero.role) + '">' +
+        '<div class="detail-portrait"><img src="' + esc(hero.portrait) + '" alt="' + esc(hero.zh) + ' 头像" width="104" height="104" decoding="async"></div>' +
+        '<div class="detail-info">' +
+          '<h2 class="detail-name">' + esc(hero.zh) + '</h2>' +
+          '<span class="en-name">' + esc(hero.en) + '</span>' +
+        '</div>' +
+        '<span class="role-chip">' + esc(hero.role_zh) + ' · ' + esc(hero.subrole_zh) + '</span>' +
+        '<button class="back" type="button">返回选人</button>' +
+      '</div>' +
+      renderDirection(hero, 'countered') +
+      renderDirection(hero, 'counterer') +
+    '</div>';
+  }
+
+  function renderAll() {
+    ensureSelection();
+    renderRoleTabs();
+    renderSubroles();
+    renderHeroGrid();
+    renderDetail();
+  }
+
+  function focusButton(container, attr, value) {
+    var buttons = container.querySelectorAll('button[' + attr + ']');
+    for (var i = 0; i < buttons.length; i++) {
+      if (buttons[i].getAttribute(attr) === value) {
+        buttons[i].focus({ preventScroll: true });
+        return;
+      }
+    }
+  }
+
+  function showDetail() {
+    if (stacked.matches || el.detail.getBoundingClientRect().top < 0) {
+      el.detail.scrollIntoView({ block: 'start' });
+    }
+    el.detail.focus({ preventScroll: true });
+  }
+
+  function saveSelection() {
+    var hash = '#' + state.hero;
+    if (location.hash === hash) history.replaceState(state, '', hash);
+    else history.pushState(state, '', hash);
+  }
+
+  function restoreSelection() {
+    var slug = location.hash.slice(1);
+    var hero = Object.hasOwn(HEROES, slug) && HEROES[slug];
+    var saved = history.state;
+    state = saved && saved.hero === slug && hero
+      ? saved
+      : { role: hero ? hero.role : ROLE_CODES[0], subrole: 'all', hero: hero ? slug : null, expanded: {} };
+    renderAll();
+    history.replaceState(state, '', '#' + state.hero);
+    if (hero && !saved) showDetail();
+  }
+  window.addEventListener('popstate', restoreSelection);
+
+  el.roleTabs.addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-role]');
+    if (!btn) return;
+    var code = btn.getAttribute('data-role');
+    if (code === state.role) return;
+    state.role = code;
+    state.subrole = 'all';
+    state.hero = null;
+    state.expanded = {};
+    renderAll();
+    saveSelection();
+    focusButton(el.roleTabs, 'data-role', code);
+  });
+
+  el.subroles.addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-subrole]');
+    if (!btn) return;
+    var key = btn.getAttribute('data-subrole');
+    if (key === state.subrole) return;
+    var prevHero = state.hero;
+    state.subrole = key;
+    ensureSelection();
+    renderSubroles();
+    renderHeroGrid();
+    if (state.hero !== prevHero) {
+      state.expanded = {};
+      renderDetail();
+    }
+    saveSelection();
+    focusButton(el.subroles, 'data-subrole', key);
+  });
+
+  el.heroGrid.addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-hero]');
+    if (!btn) return;
+    var slug = btn.getAttribute('data-hero');
+    if (!HEROES[slug]) return;
+    state.hero = slug;
+    state.expanded = {};
+    renderHeroGrid();
+    renderDetail();
+    saveSelection();
+    showDetail();
+  });
+
+  el.detail.addEventListener('click', function (e) {
+    if (e.target.closest('.back')) {
+      el.roleTabs.scrollIntoView({ block: 'start' });
+      focusButton(el.roleTabs, 'data-role', state.role);
+      return;
+    }
+    var toggle = e.target.closest('button[data-toggle]');
+    if (toggle) {
+      var key = toggle.getAttribute('data-toggle');
+      var col = toggle.closest('.role-col');
+      var rest = col ? col.querySelector('.entry-rest') : null;
+      if (!rest) return;
+      var willExpand = toggle.getAttribute('aria-expanded') !== 'true';
+      if (willExpand) state.expanded[key] = true;
+      else delete state.expanded[key];
+      rest.hidden = !willExpand;
+      toggle.setAttribute('aria-expanded', String(willExpand));
+      toggle.textContent = willExpand ? '收起' : ('展开其余 ' + rest.children.length + ' 个');
+      history.replaceState(state, '');
+      if (!willExpand && toggle.getBoundingClientRect().top < 40) {
+        toggle.scrollIntoView({ block: 'center' });
+      }
+      return;
+    }
+    var btn = e.target.closest('button[data-jump]');
+    if (!btn) return;
+    var slug = btn.getAttribute('data-jump');
+    var target = HEROES[slug];
+    if (!target) return;
+    state.role = target.role;
+    state.subrole = 'all';
+    state.hero = slug;
+    state.expanded = {};
+    renderAll();
+    saveSelection();
+    showDetail();
+  });
+
+  renderMeta();
+  renderLegend();
+  restoreSelection();
+})();
+</script>
+</body>
+</html>

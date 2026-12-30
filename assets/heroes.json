@@ -1,0 +1,300 @@
+[
+  {
+    "zh": "重装",
+    "en": "Tank",
+    "subroles": [
+      {
+        "zh": "斗士",
+        "en": "Bruiser",
+        "heroes": [
+          {
+            "zh": "奥丽莎",
+            "en": "Orisa"
+          },
+          {
+            "zh": "查莉娅",
+            "en": "Zarya"
+          },
+          {
+            "zh": "路霸",
+            "en": "Roadhog"
+          },
+          {
+            "zh": "毛加",
+            "en": "Mauga"
+          }
+        ]
+      },
+      {
+        "zh": "先锋",
+        "en": "Initiator",
+        "heroes": [
+          {
+            "zh": "D.VA",
+            "en": "D.Va"
+          },
+          {
+            "zh": "骇灾",
+            "en": "Hazard"
+          },
+          {
+            "zh": "末日铁拳",
+            "en": "Doomfist"
+          },
+          {
+            "zh": "破坏球",
+            "en": "Wrecking Ball"
+          },
+          {
+            "zh": "温斯顿",
+            "en": "Winston"
+          }
+        ]
+      },
+      {
+        "zh": "铁壁",
+        "en": "Stalwart",
+        "heroes": [
+          {
+            "zh": "D.Mon",
+            "en": "D.Mon"
+          },
+          {
+            "zh": "金驭",
+            "en": "Domina"
+          },
+          {
+            "zh": "拉玛刹",
+            "en": "Ramattra"
+          },
+          {
+            "zh": "莱因哈特",
+            "en": "Reinhardt"
+          },
+          {
+            "zh": "西格玛",
+            "en": "Sigma"
+          },
+          {
+            "zh": "渣客女王",
+            "en": "Junker Queen"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "zh": "输出",
+    "en": "Damage",
+    "subroles": [
+      {
+        "zh": "神准",
+        "en": "Sharpshooter",
+        "heroes": [
+          {
+            "zh": "艾什",
+            "en": "Ashe"
+          },
+          {
+            "zh": "半藏",
+            "en": "Hanzo"
+          },
+          {
+            "zh": "黑百合",
+            "en": "Widowmaker"
+          },
+          {
+            "zh": "卡西迪",
+            "en": "Cassidy"
+          },
+          {
+            "zh": "索杰恩",
+            "en": "Sojourn"
+          }
+        ]
+      },
+      {
+        "zh": "奇袭",
+        "en": "Flanker",
+        "heroes": [
+          {
+            "zh": "死怨",
+            "en": "Shion"
+          },
+          {
+            "zh": "安燃",
+            "en": "Anran"
+          },
+          {
+            "zh": "斩仇",
+            "en": "Vendetta"
+          },
+          {
+            "zh": "猎空",
+            "en": "Tracer"
+          },
+          {
+            "zh": "死神",
+            "en": "Reaper"
+          },
+          {
+            "zh": "探奇",
+            "en": "Venture"
+          },
+          {
+            "zh": "源氏",
+            "en": "Genji"
+          }
+        ]
+      },
+      {
+        "zh": "专业",
+        "en": "Specialist",
+        "heroes": [
+          {
+            "zh": "哈德逊",
+            "en": "Hudson"
+          },
+          {
+            "zh": "埃姆雷",
+            "en": "Emre"
+          },
+          {
+            "zh": "堡垒",
+            "en": "Bastion"
+          },
+          {
+            "zh": "狂鼠",
+            "en": "Junkrat"
+          },
+          {
+            "zh": "美",
+            "en": "Mei"
+          },
+          {
+            "zh": "士兵：76",
+            "en": "Soldier: 76"
+          },
+          {
+            "zh": "托比昂",
+            "en": "Torbjörn"
+          },
+          {
+            "zh": "秩序之光",
+            "en": "Symmetra"
+          }
+        ]
+      },
+      {
+        "zh": "侦察",
+        "en": "Recon",
+        "heroes": [
+          {
+            "zh": "西拉",
+            "en": "Sierra"
+          },
+          {
+            "zh": "弗蕾娅",
+            "en": "Freja"
+          },
+          {
+            "zh": "法老之鹰",
+            "en": "Pharah"
+          },
+          {
+            "zh": "回声",
+            "en": "Echo"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "zh": "支援",
+    "en": "Support",
+    "subroles": [
+      {
+        "zh": "战术",
+        "en": "Tactician",
+        "heroes": [
+          {
+            "zh": "飞天猫",
+            "en": "Jetpack Cat"
+          },
+          {
+            "zh": "安娜",
+            "en": "Ana"
+          },
+          {
+            "zh": "巴蒂斯特",
+            "en": "Baptiste"
+          },
+          {
+            "zh": "禅雅塔",
+            "en": "Zenyatta"
+          },
+          {
+            "zh": "黑影",
+            "en": "Sombra"
+          },
+          {
+            "zh": "卢西奥",
+            "en": "Lúcio"
+          }
+        ]
+      },
+      {
+        "zh": "医疗",
+        "en": "Medic",
+        "heroes": [
+          {
+            "zh": "莫伊拉",
+            "en": "Moira"
+          },
+          {
+            "zh": "生命之梭",
+            "en": "Lifeweaver"
+          },
+          {
+            "zh": "天使",
+            "en": "Mercy"
+          },
+          {
+            "zh": "雾子",
+            "en": "Kiriko"
+          }
+        ]
+      },
+      {
+        "zh": "生存",
+        "en": "Survivor",
+        "heroes": [
+          {
+            "zh": "血律",
+            "en": "Doctrine"
+          },
+          {
+            "zh": "瑞稀",
+            "en": "Mizuki"
+          },
+          {
+            "zh": "无漾",
+            "en": "Wuyang"
+          },
+          {
+            "zh": "布丽吉塔",
+            "en": "Brigitte"
+          },
+          {
+            "zh": "伊拉锐",
+            "en": "Illari"
+          },
+          {
+            "zh": "朱诺",
+            "en": "Juno"
+          }
+        ]
+      }
+    ]
+  }
+]
