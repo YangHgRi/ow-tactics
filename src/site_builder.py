@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import unicodedata
@@ -164,18 +165,31 @@ def _icon(brand: str, *, inset: int, radius: int) -> str:
     )
 
 
-def write_icons(directory: Path) -> None:
+def write_pwa_assets(directory: Path) -> str:
+    """Build the manifest and offline cache from the same versioned icon URLs."""
     from resvg_py import svg_to_bytes
 
     brand = (ASSETS_DIR / "brand.svg").read_text(encoding="utf-8")
-    for name, size, inset, radius in (
-        ("icon-192.png", 192, 3, 5),
-        ("icon-512.png", 512, 3, 5),
-        ("maskable-512.png", 512, 5, 0),
-    ):
-        svg = _icon(brand, inset=inset, radius=radius)
+    manifest = json.loads((SRC_DIR / "manifest.webmanifest").read_text(encoding="utf-8"))
+    urls = {}
+    for icon in manifest["icons"]:
+        name = icon["src"]
+        size = int(icon["sizes"].split("x")[0])
+        maskable = icon.get("purpose") == "maskable"
+        svg = _icon(brand, inset=5 if maskable else 3, radius=0 if maskable else 5)
         png = svg_to_bytes(svg_string=svg, width=size, height=size, skip_system_fonts=True)
-        (directory / name).write_bytes(png)
+        digest = hashlib.sha256(png).hexdigest()[:12]
+        url = f"{Path(name).stem}.{digest}.png"
+        (directory / url).write_bytes(png)
+        urls[name] = icon["src"] = url
+
+    (directory / "manifest.webmanifest").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    worker = (SRC_DIR / "sw.js").read_text(encoding="utf-8")
+    worker = worker.replace("__ICON_URLS__", json.dumps(list(urls.values())))
+    (directory / "sw.js").write_text(worker, encoding="utf-8")
+    return urls["icon-192.png"]
 
 
 def render(snapshot: dict, dates: list[str]) -> str:

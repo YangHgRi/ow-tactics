@@ -2,8 +2,9 @@
 
 const scope = self.registration.scope;
 const prefix = `ow-shell:${scope}:`;
-const shell = prefix + '2';
-const resources = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'maskable-512.png'];
+const icons = __ICON_URLS__;
+const shell = prefix + icons.join(':');
+const resources = ['manifest.webmanifest', ...icons];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {

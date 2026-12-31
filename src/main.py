@@ -156,7 +156,7 @@ def reconcile_issues():
 
 
 def build(path, output):
-    from site_builder import render, write_icons
+    from site_builder import render, write_pwa_assets
 
     explicit = path is not None
     archives = sorted(DATA.glob('????/??/????-??-??.json')) if not explicit else []
@@ -173,13 +173,11 @@ def build(path, output):
         raise ValueError('Missing embedded matchup data')
     output.parent.mkdir(parents=True, exist_ok=True)
     if not explicit and archives:
-        write_icons(output.parent)
+        touch_icon = write_pwa_assets(output.parent)
         shutil.copyfile(ROOT / 'assets' / 'preview.png', output.parent / 'preview.png')
-        for resource in ('sw.js', 'manifest.webmanifest'):
-            shutil.copyfile(ROOT / 'src' / resource, output.parent / resource)
         page = page.replace('<!-- app-links -->',
                             '<link rel="manifest" href="manifest.webmanifest">\n'
-                            '<link rel="apple-touch-icon" href="icon-192.png">')
+                            f'<link rel="apple-touch-icon" href="{touch_icon}">')
     output.write_text(page, encoding='utf-8')
     print(output)
 
