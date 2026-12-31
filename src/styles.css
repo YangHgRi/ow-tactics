@@ -917,7 +917,10 @@
       scrollbar-width: auto;
       scrollbar-gutter: auto;
     }
-    .direction-block .role-col:first-child .entry-list > .entry-row:first-child {
+    .direction-block.single {
+      border-top: 0;
+    }
+    .direction-block.single .entry-list > .entry-row:first-child {
       border-top: 0;
     }
     .entry { gap: 9px; padding: 0 6px 0 4px; }
