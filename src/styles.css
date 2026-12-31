@@ -144,7 +144,6 @@
     border-radius: var(--radius-sm);
     display: grid;
     place-items: center;
-    color: #101114;
     background: var(--accent);
   }
   .brand-mark svg { width: 20px; height: 20px; display: block; }

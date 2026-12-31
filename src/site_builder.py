@@ -7,6 +7,7 @@ import re
 import unicodedata
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 SRC_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = SRC_DIR.parent
@@ -153,11 +154,38 @@ def _serialize_data(data: dict) -> str:
     )
 
 
+def _icon(brand: str, *, inset: int, radius: int) -> str:
+    size = 32 - 2 * inset
+    mark = brand.replace("<svg ", f'<svg x="{inset}" y="{inset}" width="{size}" height="{size}" ', 1)
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
+        f'<rect width="32" height="32" rx="{radius}" fill="#ffce00"/>'
+        f'{mark}</svg>'
+    )
+
+
+def write_icons(directory: Path) -> None:
+    from resvg_py import svg_to_bytes
+
+    brand = (ASSETS_DIR / "brand.svg").read_text(encoding="utf-8")
+    for name, size, inset, radius in (
+        ("icon-192.png", 192, 3, 5),
+        ("icon-512.png", 512, 3, 5),
+        ("maskable-512.png", 512, 5, 0),
+    ):
+        svg = _icon(brand, inset=inset, radius=radius)
+        png = svg_to_bytes(svg_string=svg, width=size, height=size, skip_system_fonts=True)
+        (directory / name).write_bytes(png)
+
+
 def render(snapshot: dict, dates: list[str]) -> str:
     """Return the complete self-contained HTML page for the given snapshot."""
     template = TEMPLATE_PATH.read_text(encoding="utf-8")
     if PLACEHOLDER not in template:
         raise ValueError(f"template missing {PLACEHOLDER} placeholder")
+    brand = (ASSETS_DIR / "brand.svg").read_text(encoding="utf-8")
+    template = template.replace("__BRAND__", brand)
+    template = template.replace("__FAVICON__", quote(_icon(brand, inset=2, radius=5)))
     template = template.replace("__STYLES_CSS__", (SRC_DIR / "styles.css").read_text(encoding="utf-8"))
     for component in ("calendar", "sheet"):
         for ext in ("css", "html", "js"):

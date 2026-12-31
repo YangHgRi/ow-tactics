@@ -156,7 +156,7 @@ def reconcile_issues():
 
 
 def build(path, output):
-    from site_builder import render
+    from site_builder import render, write_icons
 
     explicit = path is not None
     archives = sorted(DATA.glob('????/??/????-??-??.json')) if not explicit else []
@@ -173,8 +173,8 @@ def build(path, output):
         raise ValueError('Missing embedded matchup data')
     output.parent.mkdir(parents=True, exist_ok=True)
     if not explicit and archives:
-        for asset in ('preview.png', 'icon-192.png', 'icon-512.png', 'maskable-512.png'):
-            shutil.copyfile(ROOT / 'assets' / asset, output.parent / asset)
+        write_icons(output.parent)
+        shutil.copyfile(ROOT / 'assets' / 'preview.png', output.parent / 'preview.png')
         for resource in ('sw.js', 'manifest.webmanifest'):
             shutil.copyfile(ROOT / 'src' / resource, output.parent / resource)
         page = page.replace('<!-- app-links -->',
