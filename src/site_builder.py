@@ -158,12 +158,13 @@ def render(snapshot: dict, dates: list[str]) -> str:
     template = TEMPLATE_PATH.read_text(encoding="utf-8")
     if PLACEHOLDER not in template:
         raise ValueError(f"template missing {PLACEHOLDER} placeholder")
+    template = template.replace("__STYLES_CSS__", (SRC_DIR / "styles.css").read_text(encoding="utf-8"))
     for component in ("calendar", "sheet"):
         for ext in ("css", "html", "js"):
             token = f"__{component.upper()}_{ext.upper()}__"
             content = (SRC_DIR / f"{component}.{ext}").read_text(encoding="utf-8")
             template = template.replace(token, content)
-    for script in ("navigation", "offline"):
+    for script in ("navigation", "offline", "roster", "matchups", "app"):
         template = template.replace(f"__{script.upper()}_JS__", (SRC_DIR / f"{script}.js").read_text(encoding="utf-8"))
     payload = _build_data(snapshot)
     payload["dates"] = dates

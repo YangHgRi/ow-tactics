@@ -4,7 +4,7 @@
       <rect x="2" y="3" width="12" height="11" rx="1.5"/>
       <path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/>
     </svg>
-    <svg class="owcal-warning" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+    <svg class="owcal-warning" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
       <path d="M8 1 15 14H1Z M8 5v5 M8 11v1"/>
     </svg>
     <span class="owcal-trigger-date" id="owcal-trigger-date">—</span>
@@ -13,8 +13,8 @@
       <path d="m4 6 4 4 4-4"/>
     </svg>
   </button>
-  <button id="owcal-reset" hidden>返回最新</button>
-  <dialog class="owcal-dialog" id="owcal-dialog" aria-labelledby="owcal-title">
+  <button type="button" id="owcal-reset" hidden>返回最新</button>
+  <dialog class="owcal-dialog" id="owcal-dialog" aria-labelledby="owcal-title" aria-describedby="owcal-hint" tabindex="-1">
     <div class="owcal-top">
       <button type="button" class="owcal-nav" id="owcal-prev" aria-label="上个月">
         <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m10 3-5 5 5 5"/></svg>
@@ -23,14 +23,20 @@
       <button type="button" class="owcal-nav" id="owcal-next" aria-label="下个月">
         <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"/></svg>
       </button>
+      <button type="button" class="owcal-nav owcal-close" id="owcal-close" aria-label="关闭日期选择">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 3.5 9 9m0-9-9 9"/></svg>
+      </button>
     </div>
-    <div class="owcal-status" id="owcal-status" role="status"></div>
+    <div class="owcal-status" id="owcal-status">
+      <span class="owcal-status-main" id="owcal-status-main" role="status" aria-live="polite"></span>
+      <button type="button" class="owcal-retry" id="owcal-retry" hidden>重试</button>
+    </div>
     <div class="owcal-weekdays" aria-hidden="true">
       <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
     </div>
     <div class="owcal-grid" id="owcal-grid" role="group" aria-labelledby="owcal-title"></div>
     <div class="owcal-foot">
-      <span class="owcal-hint">仅可选有数据的日期</span>
+      <span class="owcal-hint" id="owcal-hint">仅可选有数据的日期</span>
       <button type="button" class="owcal-latest" id="owcal-latest" hidden>返回最新</button>
     </div>
   </dialog>

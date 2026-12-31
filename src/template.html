@@ -21,233 +21,49 @@
 <meta name="twitter:card" content="summary_large_image">
  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffce00'/%3E%3Cpath d='M16 5 26 9v6q0 7-10 12Q6 22 6 15V9Z' fill='%23101114'/%3E%3Cpath d='m16 10 5 6-5 6-5-6Z' fill='%23ffce00'/%3E%3C/svg%3E">
 <style>
-  :root {
-    --bg: #101114;
-    --surface: #17181b;
-    --border: #303235;
-    --text: #f4f4f4;
-    --muted: #a1a1a6;
-    --faint: #77797e;
-    --accent: #ffce00;
-    --font-sans: "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
-  }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0;
-    min-width: 320px;
-    min-height: 100vh;
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    color: var(--text);
-    font-family: var(--font-sans);
-    font-size: 14px;
-    line-height: 1.5;
-    background: var(--bg);
-    -webkit-font-smoothing: antialiased;
-    -webkit-tap-highlight-color: transparent;
-  }
-  button { font-family: inherit; }
-  button, a { -webkit-tap-highlight-color: transparent; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  img { max-width: 100%; }
-  [hidden] { display: none !important; }
-
-  /* Role color tokens */
-  .role-T { --role-color: #5b9dff; --role-soft: rgba(91, 157, 255, .14); --role-line: rgba(91, 157, 255, .55); }
-  .role-C { --role-color: #ff7a59; --role-soft: rgba(255, 122, 89, .14); --role-line: rgba(255, 122, 89, .55); }
-  .role-S { --role-color: #3ddc97; --role-soft: rgba(61, 220, 151, .14); --role-line: rgba(61, 220, 151, .55); }
-
-  /* Direction tokens */
-  .dir-countered { --dir-color: #ff7d8c; --dir-soft: rgba(255, 107, 125, .13); --dir-line: rgba(255, 107, 125, .45); }
-  .dir-counterer { --dir-color: #6ee7b7; --dir-soft: rgba(61, 220, 151, .12); --dir-line: rgba(61, 220, 151, .42); }
-
-  /* Compact nonsticky header */
-  .topbar {
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-  }
-  .topbar-inner {
-    max-width: 1440px;
-    margin: 0 auto;
-    padding: 10px 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px 18px;
-    flex-wrap: wrap;
-  }
-  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .brand-mark {
-    width: 34px;
-    height: 34px;
-    flex: none;
-    border-radius: 4px;
-    display: grid;
-    place-items: center;
-    color: #101114;
-    background: var(--accent);
-  }
-  .brand-mark svg { width: 20px; height: 20px; display: block; }
-  .brand-kicker {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 5px;
-    font-size: 9.5px;
-    letter-spacing: .14em;
-    font-weight: 700;
-    color: var(--muted);
-    text-transform: uppercase;
-  }
-  .brand-kicker .dot { width: 3px; height: 3px; border-radius: 50%; background: var(--faint); }
-  .brand h1 { margin: 1px 0 0; font-size: 17px; line-height: 1.15; font-weight: 800; letter-spacing: -.01em; }
-  .header-side {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 6px 14px;
-    min-width: 0;
-  }
-  .meta, .legend, .legend-item { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:12px; }
-  .meta { flex-wrap:wrap; gap:6px 10px; }
-  .links, .sources { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
-  .links { justify-content:space-between; border-top:1px solid var(--border); padding-top:12px; color:var(--muted); font-size:13px; }
-  .links a { color:var(--accent); text-decoration:none; }
-  .links a:hover { text-decoration:underline; }
-  .legend { flex-wrap:wrap; gap:12px; }
-  .legend-sep { width:1px; height:12px; background:var(--border); }
-  .sig-key, .conf-key { color:var(--text); font-weight:700; }
-  .legend-label { color:var(--text); }
-  .page { width:100%; max-width:1440px; margin:0 auto; padding:14px 24px; }
-  footer.page { margin-top:auto; }
-  .workspace { display:grid; grid-template-columns:300px minmax(0,1fr); gap:14px; align-items:start; }
-  .roster-panel, .detail-panel { background:var(--surface); border:1px solid var(--border); border-radius:3px; padding:12px; min-width:0; }
-  .roster-panel { position:sticky; top:8px; }
-  .detail-panel:focus { outline:none; }
-  button { background:none; color:inherit; border:0; padding:0; cursor:pointer; }
-  button:hover { background:#ffffff0c; }
-  .role-tabs { display:flex; border-bottom:1px solid var(--border); }
-  .role-tab { flex:1; padding:9px 0; color:var(--muted); border-bottom:2px solid transparent; font-size:14px; font-weight:700; }
-  .role-tab[aria-pressed=true] { background:var(--role-soft); color:var(--role-color); border-color:currentColor; }
-  .role-code { color:var(--role-color); margin-right:6px; font-weight:800; }
-  .subroles { display:flex; flex-wrap:wrap; gap:4px; margin:10px 0; }
-  .subrole-chip { font-size:12px; padding:5px 6px; color:var(--muted); border-radius:2px; }
-  .subrole-chip.is-active { background:#ffce0019; color:var(--accent); }
-  .hero-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px 5px; }
-  .hero-card-btn { display:grid; justify-items:center; gap:3px; padding:3px 0; border-radius:3px; }
-  .hero-card-btn.is-active { background:var(--role-soft); box-shadow:inset 0 0 0 1px var(--role-color); }
-  .hero-portrait { width:54px; max-width:92%; }
-  .hero-portrait img, .detail-portrait img { display:block; width:100%; height:auto; aspect-ratio:1; object-fit:cover; border-radius:3px; }
-  .hero-name { font-size:12px; line-height:16px; }
-  .detail-hero { display:flex; align-items:center; gap:12px; }
-  .detail-portrait { width:48px; flex:none; }
-  .detail-name { font-size:20px; line-height:1.25; margin:0; }
-  .en-name, .role-chip, .back { font-size:12px; color:var(--muted); }
-  .role-chip { margin-left:auto; color:var(--role-color); }
-  .back { display:none; }
-  .direction-block { margin-top:10px; border-top:1px solid var(--border); position:relative; }
-  .direction-badge { position:absolute; top:6px; left:4px; margin:0; color:var(--dir-color); font-size:15px; }
-  .role-columns { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .role-col { min-width:0; padding:0 8px; }
-  .role-col + .role-col { border-left:1px solid var(--border); }
-  .role-col-head { text-align:center; padding:8px 0; font-weight:650; font-size:13px; }
-  .col-empty { text-align:center; color:var(--muted); }
-  .entry { display:flex; align-items:center; gap:9px; width:100%; min-width:0; height:44px; padding:4px; text-align:left; }
-  .entry-portrait { width:32px; height:32px; border-radius:2px; object-fit:cover; }
-  .entry-main { flex:1; min-width:0; }
-  .entry-name { font-size:14px; font-weight:650; }
-  .entry-tag, .entry-conf { font-size:11px; color:var(--muted); }
-  .entry-tag { margin-left:7px; }
-  .track { display:block; margin-top:5px; height:3px; background:var(--border); }
-  .track i { display:block; height:100%; background:var(--accent); }
-  .entry-score { width:44px; text-align:right; font-weight:750; font-size:14px; color:var(--accent); font-variant-numeric:tabular-nums; line-height:1.2; }
-  .entry-conf { display:block; font-weight:500; margin-top:2px; }
-  .entry-toggle { width:100%; border-top:1px solid var(--border); color:var(--muted); padding:7px; font-size:12px; }
-  .entry-toggle:hover, .back:hover { color:var(--accent); }
-  @media (max-height:700px) { .roster-panel { position:static; } }
-  .header-side { margin-left:auto; flex-direction:column; align-items:flex-end; }
-  #info, .filters, .sample, #mobile-weeks { display:none; }
-  .entry-row { display:flex; align-items:center; border-top:1px solid var(--border); }
-  .notice { padding:42px 8px; text-align:center; color:var(--muted); }
-  .notice strong { display:block; color:var(--text); font-size:17px; margin-bottom:6px; }
-  .notice button { display:block; margin:18px auto; padding:10px 18px; color:var(--accent); border:1px solid; border-radius:6px; }
-  @media (max-width:1100px) {
-    .workspace { grid-template-columns:1fr; }
-    .workspace > .roster-panel, .header-side, .brand-mark { display:none; }
-    .roster-panel { position:static; border:none; padding:0; }
-    .hero-grid { grid-template-columns:repeat(auto-fill,minmax(58px,1fr)); }
-    .role-tab, .subrole-chip { min-height:40px; }
-    .back { display:block; color:var(--accent); margin-left:auto; }
-    .detail-hero { position:relative; cursor:pointer; }
-    .back::after { content:''; position:absolute; inset:0; }
-    .brand { gap:0; }
-    #mobile-weeks { display:block; color:var(--muted); font-size:11px; }
-    .brand-kicker { font-size:9px; letter-spacing:0; gap:3px; }
-    #info { display:block; width:44px; height:44px; color:var(--muted); font-size:18px; }
-    .topbar-inner { padding:8px 10px; gap:4px; }
-    .entry-conf { display:none; }
-    .sample { display:block; flex:none; width:44px; min-height:44px; color:var(--muted); }
-    .role-col { padding:0 4px; }
-    .entry { gap:5px; }
-    .entry-toggle { min-height:44px; }
-  }
-  @media (max-width:820px) {
-    .page { padding:10px; }
-    .filters { display:flex; margin-top:8px; }
-    .filters button { flex:1; min-height:44px; font-size:14px; color:var(--muted); border-bottom:2px solid transparent; }
-    .filters [aria-pressed=true] { color:var(--accent); border-color:currentColor; font-weight:bold; }
-    .filters [data-dir][aria-pressed=true] { background:var(--dir-soft); color:var(--dir-color); border-radius:5px; border:none; }
-    .role-columns { grid-template-columns:1fr; }
-    .role-col { padding:0; }
-    .role-col + .role-col { border-left:none; border-top:1px solid var(--border); }
-    .direction-badge, .role-chip { display:none; }
-    .role-col-head { text-align:left; }
-    .entry { height:50px; gap:9px; }
-    .entry-portrait { width:38px; height:38px; }
-  }
-  @media (max-width:360px) {
-    .brand h1 { font-size:16px; }
-    .brand-kicker { font-size:8px; }
-    .topbar-inner { padding-inline:6px; }
-  }
-  __CALENDAR_CSS__
-  __SHEET_CSS__
-  body { padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-  .journey { position:relative; z-index:1; display:flex; gap:3px; }
-  .journey button { display:flex; align-items:center; justify-content:center; width:32px; height:36px; padding:0; border:1px solid var(--border); border-radius:5px; }
-  .journey svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-  .journey button:disabled { opacity:.35; cursor:default; }
-  .journey button:enabled:hover { color:var(--accent); }
-  .detail-info { min-width:0; }
-  .en-name { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-  .back { flex:none; }
-  @media (max-width:480px) {
-    .detail-hero { gap:6px; }
-    .detail-portrait { width:36px; }
-    .detail-name { font-size:16px; }
-    .journey button { width:28px; }
-  }
-  @media (max-height:500px) and (orientation:landscape) {
-    .topbar-inner, .page { padding-block:4px; }
-    .detail-panel { padding-block:6px; }
-    .detail-portrait { width:36px; }
-    .filters { margin-top:3px; }
-    .filters button { min-height:34px; }
-    .hero-grid { grid-template-columns:repeat(auto-fill,minmax(52px,1fr)); }
-    dialog.sheet, .sheet-surface { max-height:94dvh; }
-    dialog.sheet { max-width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right)); }
-    .owcal-day { height:30px; }
-  }
-  @media (prefers-reduced-motion:reduce) {
-    .sheet-surface:not(.is-dragging) { transition:none; }
-    * { scroll-behavior:auto; }
-  }
+  __STYLES_CSS__
 </style>
 </head>
 <body>
+<!-- Subrole glyphs from Blizzard hero profiles: overwatch.blizzard.com/en-us/heroes/ -->
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="role-铁壁" viewBox="0 0 40 40"><path d="M27.904 12.8514L21.0874 0.637068C20.6145 -0.212356 19.3886 -0.212356 18.9156 0.637068L12.099 12.8514C11.772 13.4373 11.0379 13.6584 10.4402 13.3502L2.1036 9.01366C1.47771 8.68895 0.757702 9.2419 0.912998 9.93132L7.25427 38.0611C7.51074 39.1953 8.51782 40 9.68019 40H30.2899C31.4523 40 32.4593 39.1953 32.7158 38.0611L39.0877 9.93132C39.243 9.2419 38.523 8.6866 37.8971 9.01366L29.5628 13.3478C28.9675 13.6584 28.2311 13.4396 27.904 12.849H27.8993L27.904 12.8514ZM19.6168 34.7223L14.7767 22.6209C14.6379 22.2797 14.6614 21.8915 14.8356 21.5668L19.6356 12.682C19.7909 12.3925 20.2098 12.3925 20.365 12.682L25.1651 21.5668C25.3416 21.8915 25.3628 22.2774 25.2239 22.6209L20.3839 34.7223C20.245 35.0682 19.7533 35.0682 19.6145 34.7223H19.6168Z" fill="currentColor"/>
+<path d="M6.83053 8.88898L10.0047 10.5408C10.2023 10.6419 10.447 10.5714 10.5553 10.3784L12.5106 6.93366C12.673 6.64895 12.6494 6.29835 12.4565 6.03482L9.34821 1.79241C8.93173 1.22534 8.04701 1.39946 7.87525 2.08182L6.40699 7.95485C6.31287 8.32662 6.48934 8.71486 6.82817 8.89133L6.83053 8.88898Z" fill="currentColor"/>
+<path d="M33.1697 8.88898L29.9955 10.5408C29.7979 10.6419 29.5532 10.5714 29.4449 10.3784L27.4896 6.93366C27.3272 6.64895 27.3508 6.29835 27.5437 6.03482L30.652 1.79241C31.0685 1.22534 31.9532 1.39946 32.125 2.08182L33.5932 7.95485C33.6873 8.32662 33.5109 8.71486 33.172 8.89133L33.1697 8.88898Z" fill="currentColor"/></symbol>
+  <symbol id="role-先锋" viewBox="0 0 40 40"><path d="M29.4545 0.136211L21.6626 5.13812C21.4213 5.29363 21.2773 5.55823 21.2773 5.84604V11.6812C21.2773 12.0154 21.6464 12.2151 21.9249 12.034L27.4792 8.43636C27.774 8.24603 27.9992 7.9675 28.1291 7.64255L30.6893 1.15284C30.9887 0.39385 30.1392 -0.302472 29.4545 0.136211Z" fill="currentColor"/>
+<path d="M39.73 5.04067V16.5787C39.73 17.4329 39.2983 18.229 38.5811 18.6932L26.6647 26.4247C26.4628 26.5547 26.3026 26.7404 26.2028 26.9609L20.3839 39.7546C20.2354 40.0819 19.7688 40.0819 19.618 39.7546L13.7967 26.9609C13.6969 26.7427 13.5368 26.557 13.3348 26.4247L1.41846 18.6932C0.70125 18.229 0.269531 17.4329 0.269531 16.5787V5.04067C0.269531 4.37452 1.00763 3.97298 1.56701 4.33507L13.0726 11.7996C13.4787 12.0619 13.799 12.4379 13.9987 12.8789L19.618 25.3524C19.7665 25.6819 20.2354 25.6819 20.3839 25.3524L25.9986 12.8789C26.1982 12.4379 26.5185 12.0619 26.9247 11.7996L38.4302 4.33507C38.9896 3.97298 39.7277 4.37452 39.7277 5.04067H39.73Z" fill="currentColor"/>
+<path d="M10.5496 0.136211L18.3414 5.13812C18.5828 5.29363 18.7267 5.55823 18.7267 5.84604V11.6812C18.7267 12.0154 18.3576 12.2151 18.0791 12.034L12.5248 8.43636C12.23 8.24603 12.0049 7.9675 11.8749 7.64255L9.31474 1.15284C9.01532 0.39385 9.86484 -0.302472 10.5496 0.136211Z" fill="currentColor"/></symbol>
+  <symbol id="role-斗士" viewBox="0 0 40 40"><path d="M36.5084 14.2611L34.1126 24.8699C33.0957 29.3711 30.4408 33.3355 26.666 35.9903L21.5184 39.6052C20.7689 40.1316 19.7688 40.1316 19.0193 39.6052L13.8697 35.9903C10.0927 33.3355 7.43783 29.3711 6.42305 24.8699L4.02717 14.2611C3.87348 13.581 4.39139 12.9347 5.08826 12.9347H16.6803C16.9035 12.9347 17.074 13.1347 17.0382 13.3558L15.5539 22.5667C15.5224 22.7624 15.5434 22.9604 15.6192 23.1456L19.9373 33.9124C20.0594 34.2176 20.4889 34.2176 20.611 33.9124L24.9248 23.1456C24.9985 22.9625 25.0196 22.7624 24.988 22.5667L23.4953 13.3558C23.4595 13.1347 23.63 12.9347 23.8532 12.9347H35.4537C36.1505 12.9347 36.6664 13.581 36.5148 14.2611H36.5106H36.5084Z" fill="currentColor"/>
+<path d="M16.7225 2.07956L16.6341 1.10057C16.6215 0.946879 16.7036 0.7974 16.8446 0.73424C19.0152 -0.244747 21.5038 -0.244747 23.6786 0.73424C23.8175 0.7974 23.9017 0.946879 23.8891 1.10057L23.8007 2.08587C23.7838 2.27325 23.6259 2.41641 23.4386 2.41431H17.0846C16.8973 2.41431 16.7394 2.26483 16.7246 2.07745L16.7225 2.07956Z" fill="currentColor"/>
+<path d="M11.985 10.7598C11.7282 10.7598 11.5534 10.5009 11.6482 10.263L12.2335 8.79977C12.345 8.52397 12.6103 8.34501 12.9072 8.34501H18.4527V4.22064C18.4527 4.02063 18.6148 3.85852 18.8148 3.85852H21.718C21.9181 3.85852 22.0802 4.02063 22.0802 4.22064V8.34501H27.2446C27.5414 8.34501 27.8067 8.52397 27.9183 8.79977L28.5036 10.263C28.5983 10.5009 28.4236 10.7598 28.1667 10.7598H11.985Z" fill="currentColor"/></symbol>
+  <symbol id="role-奇袭" viewBox="0 0 40 40"><path d="M26.7656 9.02333C29.2535 9.02333 31.2772 6.99957 31.2772 4.51167C31.2772 2.02376 29.2535 0 26.7656 0C24.2777 0 22.2539 2.02376 22.2539 4.51167C22.2539 6.99957 24.2777 9.02333 26.7656 9.02333Z" fill="currentColor"/>
+<path d="M19.2864 10.3256L19.8694 10.9085C20.1905 11.2297 20.1905 11.7488 19.8694 12.07L15.2873 16.6476C14.7704 17.1646 15.1355 18.0488 15.868 18.0488H31.6622C32.3133 18.0488 32.9358 17.7915 33.3978 17.3339L38.576 12.1865C38.8355 11.9292 38.6529 11.4848 38.2878 11.4848H24.9442C24.2908 11.4848 23.6639 11.2253 23.2042 10.7633L16.6775 4.23228C16.198 3.75054 15.4171 3.75054 14.9375 4.23228L6.34536 12.8245C6.0242 13.1456 6.0242 13.6648 6.34536 13.9837L9.82535 17.4659C10.1465 17.7871 10.6657 17.7871 10.9868 17.4659L18.1294 10.3234C18.4505 10.0022 18.9697 10.0022 19.2886 10.3234L19.2864 10.3256Z" fill="currentColor"/>
+<path d="M28.5845 20.5302L7.79257 20.5346C7.46701 20.5346 7.15245 20.6643 6.92147 20.8953L1.42212 26.3969C1.16475 26.6542 1.34733 27.0964 1.71249 27.0964H18.4987C19.1498 27.0964 19.7724 26.839 20.2343 26.3815L23.2853 23.348C23.5163 23.1193 23.8287 22.9895 24.152 22.9895H26.1582C26.5234 22.9895 26.7059 23.4316 26.4486 23.689L19.1762 30.9657C18.9453 31.1967 18.8155 31.5113 18.8155 31.839L18.8441 39.5909C18.8441 39.9561 19.2862 40.1364 19.5436 39.8791L33.3799 26.0427C33.8617 25.561 33.8617 24.7823 33.3799 24.3027L30.3289 21.2473C29.867 20.7853 29.24 20.5258 28.5867 20.5258V20.5302H28.5845Z" fill="currentColor"/></symbol>
+  <symbol id="role-神准" viewBox="0 0 40 40"><path d="M29.3998 15.3345L33.9036 12.737C34.3503 12.4793 34.4725 11.8838 34.1592 11.4727C31.264 7.68877 26.8845 5.09799 21.9029 4.56916L20.4076 0.287479C20.2742 -0.0924733 19.741 -0.0969169 19.601 0.280813L18.0101 4.57805C13.0285 5.13131 8.66681 7.74432 5.78717 11.5416C5.4761 11.9527 5.5983 12.5437 6.04491 12.8015L10.5443 15.3989C10.8999 15.6033 11.3509 15.53 11.6153 15.2189C13.1929 13.3547 15.3793 12.0216 17.8657 11.5283L19.5899 16.2055C19.7299 16.581 20.2631 16.5788 20.3964 16.1988L22.0407 11.5105C24.5359 11.9793 26.7401 13.2992 28.3332 15.1567C28.5976 15.4656 29.0487 15.5367 29.402 15.3323L29.3998 15.3345Z" fill="currentColor"/>
+<path d="M36.3317 29.4372C37.2916 27.2486 37.8271 24.8334 37.8271 22.2937C37.8271 19.754 37.3249 17.4898 36.4206 15.3568C36.2206 14.8835 35.6473 14.6924 35.2007 14.9501L30.7013 17.5476C30.3458 17.7542 30.1836 18.1831 30.3236 18.5719C30.7457 19.734 30.9746 20.9894 30.9746 22.2937C30.9746 23.598 30.7657 24.7356 30.3836 25.8532L25.4931 25.0133C25.0976 24.9444 24.8354 25.4111 25.0953 25.7155L28.3083 29.455C26.6951 31.3348 24.4576 32.6568 21.918 33.1056C21.5113 33.1767 21.2158 33.5323 21.2158 33.9455V39.1404C21.2158 39.6559 21.6669 40.0559 22.1801 39.9937C27.1706 39.3826 31.5345 36.6985 34.3764 32.8301L38.8692 33.6833C39.2624 33.7589 39.5357 33.299 39.278 32.9901L36.3339 29.4394L36.3317 29.4372Z" fill="currentColor"/>
+<path d="M11.6884 29.455L14.8991 25.7154C15.1613 25.411 14.8991 24.9466 14.5014 25.0133L9.6153 25.8532C9.2309 24.74 9.01982 23.5401 9.01982 22.2936C9.01982 20.7694 9.33311 19.3184 9.89749 17.9986V17.9942L4.75813 15.0301C4.31152 14.7724 3.73604 14.9634 3.53828 15.4412C2.65395 17.552 2.16957 19.8673 2.16957 22.2936C2.16957 24.72 2.70505 27.2486 3.66493 29.4372L0.720861 32.9878C0.465337 33.2967 0.736414 33.7566 1.1297 33.6811L5.62247 32.8279C8.44211 36.6607 12.7482 39.3293 17.6787 39.9736C18.192 40.0403 18.6475 39.6381 18.6475 39.1226V33.9188C18.6475 33.51 18.3586 33.1567 17.9565 33.0812C15.4701 32.6101 13.2793 31.2992 11.6906 29.455H11.6884Z" fill="currentColor"/></symbol>
+  <symbol id="role-专业" viewBox="0 0 40 40"><path d="M36.4435 6.84332L30.3066 10.3871C29.8007 10.6788 29.4877 11.22 29.4877 11.8036V23.8514C29.4877 24.7291 29.0195 25.5385 28.2594 25.9762L20.4166 30.5059C20.1625 30.6518 19.8519 30.6518 19.5977 30.5059L11.7502 25.9762C10.9902 25.5385 10.5219 24.7267 10.5219 23.8514V11.7871C10.5219 11.2036 10.2089 10.6624 9.70303 10.3706L3.5662 6.82685C3.02028 6.51153 2.33789 6.9045 2.33789 7.53512V27.1598C2.33789 28.9152 3.27442 30.5341 4.79215 31.4118L19.3883 39.8359C19.7672 40.0547 20.2354 40.0547 20.6143 39.8359L35.2081 31.4118C36.7282 30.5341 37.6623 28.9152 37.6623 27.1598V7.5516C37.6623 6.92097 36.98 6.52801 36.434 6.84332H36.4435Z" fill="currentColor"/>
+<path d="M11.3973 8.52342L19.4072 13.1496C19.7861 13.3684 20.2543 13.3684 20.6355 13.1496L28.6878 8.50224C29.1937 8.21045 29.5066 7.66925 29.5066 7.08568V0.819425C29.5066 0.188799 28.8242 -0.204164 28.2783 0.111148L20.0214 4.87614L11.7762 0.115854C11.2302 -0.199459 10.5455 0.195858 10.5479 0.828837L10.5784 7.11863C10.5808 7.69984 10.8938 8.23634 11.3973 8.52812V8.52342Z" fill="currentColor"/>
+<path d="M15.5078 19.7971C15.5078 22.2772 17.5268 24.2962 20.0069 24.2962C22.4871 24.2962 24.506 22.2772 24.506 19.7971C24.506 17.3169 22.4871 15.298 20.0069 15.298C17.5268 15.298 15.5078 17.3169 15.5078 19.7971Z" fill="currentColor"/></symbol>
+  <symbol id="role-侦察" viewBox="0 0 40 40"><path d="M38.1058 8.92706L35.6681 6.49412C31.5128 2.33647 25.8752 0 19.9999 0H19.9905C14.1152 0 8.47753 2.33412 4.32224 6.49412L1.88459 8.92706C1.43048 9.38118 1.17871 9.99059 1.17871 10.6329V16.8706C1.17871 17.5859 2.04224 17.9459 2.54577 17.44C2.54577 17.44 10.4422 9.54353 10.4564 9.53412C13.0658 7.16 16.4164 5.85882 19.9764 5.85882H20.0093C23.5693 5.85882 26.9199 7.15765 29.5293 9.53412C29.5411 9.54353 37.4399 17.44 37.4399 17.44C37.9434 17.9435 38.8069 17.5835 38.8069 16.8706V10.6329C38.8069 9.99059 38.5552 9.38118 38.1011 8.92706H38.1058Z" fill="currentColor"/>
+<path d="M37.4402 22.5623C34.9885 25.0212 30.0849 29.9318 30.0214 30C27.3532 32.6682 23.8026 34.1412 20.0167 34.1412H19.9838C16.1979 34.1412 12.6497 32.6682 9.97906 30C9.91554 29.9318 5.00965 25.0235 2.56024 22.5623C2.05671 22.0588 1.18848 22.4141 1.18848 23.1294V29.3671C1.18848 30.0047 1.44024 30.6188 1.89436 31.0729L4.33201 33.5106C8.4873 37.6659 14.1249 40 20.0002 40H20.0097C25.8849 40 31.5226 37.6659 35.6779 33.5106L38.1155 31.0729C38.5697 30.6188 38.8214 30.0071 38.8214 29.3671V23.1294C38.8214 22.4141 37.9532 22.0588 37.4497 22.5623H37.4426H37.4402Z" fill="currentColor"/>
+<path d="M28.2845 28.2965C32.8586 23.7224 32.8586 16.273 28.2845 11.6941C23.7057 7.12002 16.2563 7.12002 11.6822 11.6941C7.10334 16.273 7.10334 23.7224 11.6822 28.2965C16.2563 32.8753 23.7057 32.8753 28.2845 28.2965ZM19.9645 14.2165C23.0633 14.2165 25.5833 16.7365 25.5833 19.8353C25.5833 22.9341 23.0633 25.4541 19.9645 25.4541C16.8657 25.4541 14.348 22.9341 14.348 19.8353C14.348 16.7365 16.8657 14.2165 19.9645 14.2165Z" fill="currentColor"/></symbol>
+  <symbol id="role-战术" viewBox="0 0 40 40"><path d="M17.3667 28.8754C17.1949 29.3342 17.809 29.6707 18.1055 29.2801L27.4678 16.9272C27.6702 16.6589 27.3737 16.2025 26.9949 16.2025H20.4302C20.1337 16.2025 19.929 15.906 20.0325 15.6284L22.6349 8.63776C22.8067 8.17894 22.1925 7.84247 21.8961 8.23306L12.5314 20.5836C12.3267 20.8519 12.6255 21.3084 13.0043 21.3084H19.5737C19.8702 21.3084 20.0749 21.6048 19.9714 21.8825L17.369 28.8754H17.3667Z" fill="currentColor"/>
+<path d="M12.644 11.0119C12.9617 11.3295 13.4911 11.0025 13.3476 10.5766L12.357 7.62126C12.2934 7.43067 12.3687 7.21655 12.5428 7.11537C14.7358 5.83771 17.2841 5.10594 19.9994 5.10594C22.7147 5.10594 25.0065 5.76712 27.1218 6.92713C27.3124 7.03066 27.3901 7.26596 27.3053 7.46596L25.55 11.6542C25.3689 12.0848 25.9124 12.4495 26.2442 12.1201L32.976 5.393C33.1501 5.21888 33.1431 4.92711 32.9548 4.76711C29.4677 1.79296 24.9406 0 19.997 0C15.0535 0 10.5287 1.79296 7.03926 4.76711C6.85102 4.92711 6.84396 5.21653 7.01808 5.393L12.6393 11.0142L12.644 11.0119Z" fill="currentColor"/>
+<path d="M37.0306 9.51062C36.8847 9.27532 36.8588 8.98826 36.9647 8.73179L39.0588 3.73174C39.24 3.30114 38.6941 2.93643 38.3647 3.26585L29.7905 11.8424C29.6375 11.9954 29.6281 12.2354 29.7599 12.4048C31.4846 14.6095 32.4799 17.4142 32.3787 20.4472C32.1646 26.7649 27.0869 31.9932 20.7786 32.372C13.6091 32.805 7.64202 27.0943 7.64202 20.0213C7.64202 17.1601 8.6185 14.5224 10.2562 12.4236C10.3879 12.2542 10.3785 12.0142 10.2256 11.8612L1.6349 3.2635C1.30548 2.93408 0.761949 3.29879 0.940774 3.72938L3.03491 8.72944C3.1408 8.98356 3.11492 9.27062 2.96903 9.50592C0.914892 12.8354 -0.193356 16.8142 0.0278232 21.0613C0.559593 31.332 8.98556 39.6168 19.2633 39.9862C30.647 40.3956 40 31.2897 40 20.0001C40 16.153 38.9153 12.5624 37.0306 9.51297V9.51062Z" fill="currentColor"/></symbol>
+  <symbol id="role-生存" viewBox="0 0 40 40"><path d="M39.6153 20.9283L22.0561 38.4875C21.7824 38.7613 21.3115 38.5685 21.3115 38.1765V29.8831C21.3115 29.5349 21.4495 29.202 21.6948 28.9545L28.6917 21.9576C28.937 21.7145 29.2436 21.548 29.5787 21.4802L34.7383 20.4268C35.2047 20.3326 35.2047 19.6647 34.7383 19.5727L29.5787 18.5193C29.2436 18.4514 28.937 18.2828 28.6917 18.0419L21.6948 11.0449C21.4473 10.7975 21.3115 10.4646 21.3115 10.1164V1.82293C21.3115 1.43312 21.7824 1.23821 22.0561 1.51196L39.6153 19.0712C40.1278 19.5836 40.1278 20.4158 39.6153 20.9261V20.9283Z" fill="currentColor"/>
+<path d="M18.3049 28.9545C18.5524 29.202 18.6882 29.5349 18.6882 29.8831V38.1765C18.6882 38.5663 18.2173 38.7612 17.9436 38.4875L0.384341 20.9283C-0.128114 20.4158 -0.128114 19.5836 0.384341 19.0734L17.9436 1.51413C18.2173 1.24038 18.6882 1.4331 18.6882 1.82511V10.1185C18.6882 10.4668 18.5502 10.7996 18.3049 11.0471L11.3079 18.0441C11.0627 18.2872 10.7561 18.4536 10.421 18.5215L5.26142 19.5749C4.79495 19.669 4.79495 20.337 5.26142 20.429L10.421 21.4823C10.7561 21.5502 11.0627 21.7188 11.3079 21.9597L18.3049 28.9567V28.9545Z" fill="currentColor"/>
+<path d="M24.6319 20.3086L20.3089 24.6316C20.2235 24.717 20.1118 24.7586 20.0001 24.7586C19.8885 24.7586 19.7768 24.7148 19.6914 24.6316L15.3683 20.3086C15.1975 20.1399 15.1975 19.8596 15.3683 19.691L19.6914 15.368C19.7768 15.2826 19.8885 15.241 20.0001 15.241C20.1118 15.241 20.2235 15.2848 20.3089 15.368L24.6319 19.691C24.8028 19.8596 24.8028 20.1399 24.6319 20.3086Z" fill="currentColor"/></symbol>
+  <symbol id="role-医疗" viewBox="0 0 40 40"><path d="M35.7024 22.1155L28.4646 29.3555C28.0068 29.8133 27.7491 30.4355 27.7491 31.0844V38.7778C27.7491 39.4533 27.2002 40 26.5246 40H22.4468C21.7713 40 21.2246 39.4533 21.2246 38.7778V29.3955C21.2246 28.0977 21.7402 26.8533 22.6579 25.9355L34.2602 14.3311C34.4202 14.1733 34.6779 14.1711 34.8379 14.3311L35.7024 15.1955C37.6135 17.1044 37.6157 20.2044 35.7024 22.1155Z" fill="currentColor"/>
+<path d="M31.9525 11.4511L20.8636 0.357778C20.6258 0.12 20.3103 0 19.9992 0C19.6881 0 19.3725 0.12 19.1347 0.357778L8.04583 11.4511C7.56806 11.9289 7.56806 12.7044 8.04583 13.1822L19.1347 24.2711C19.3725 24.5111 19.6881 24.6289 19.9992 24.6289C20.3103 24.6289 20.6258 24.5111 20.8636 24.2711L31.9525 13.1822C32.4303 12.7044 32.4303 11.9289 31.9525 11.4511ZM25.4747 12.6L20.2858 17.7889C20.2058 17.8689 20.1036 17.9089 19.9992 17.9089C19.8947 17.9089 19.7925 17.8689 19.7125 17.7889L14.5236 12.6C14.3636 12.4422 14.3636 12.1844 14.5236 12.0244L19.7125 6.83556C19.7925 6.75556 19.8947 6.71556 19.9992 6.71556C20.1036 6.71556 20.2058 6.75556 20.2858 6.83556L25.4747 12.0244C25.6347 12.1844 25.6347 12.4422 25.4747 12.6Z" fill="currentColor"/>
+<path d="M17.3419 25.9355C18.2597 26.8533 18.7752 28.0977 18.7752 29.3955V38.7778C18.7752 39.4533 18.2286 40 17.553 40H13.4752C12.7997 40 12.2508 39.4533 12.2508 38.7778V31.0844C12.2508 30.4355 11.993 29.8133 11.5352 29.3555L4.29745 22.1155C2.38411 20.2044 2.38634 17.1044 4.29745 15.1955L5.16189 14.3311C5.32189 14.1711 5.57967 14.1733 5.73967 14.3311L17.3419 25.9355Z" fill="currentColor"/></symbol>
+</svg>
+<!-- Role glyphs: overwatch.blizzard.com/en-us/heroes/ (dark_circle SVGs, outer rings omitted). -->
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="role-T" viewBox="10 10 22 22"><path d="M29.9106 14.02C29.9568 12.1907 28.5026 11.9133 27.2643 11.605C25.3688 11.1712 23.4277 10.9693 21.4836 11.0038V11.0038C19.5395 10.9693 17.5984 11.1712 15.703 11.605C14.4646 11.9133 13.0105 12.1907 13.0568 14.02C13.1236 16.548 13.0568 19.0761 13.0568 21.6042C13.0439 22.0212 13.1414 22.4342 13.3394 22.8014C15.1845 26.1776 17.7876 29.0797 20.9441 31.2797C21.0905 31.398 21.27 31.4681 21.4579 31.4801V31.4801C21.6458 31.4681 21.8253 31.398 21.9717 31.2797C25.1282 29.0797 27.7314 26.1776 29.5765 22.8014C29.7745 22.4342 29.872 22.0212 29.8591 21.6042C29.8951 19.0761 29.8438 16.548 29.9106 14.02Z" fill="currentColor" fill-opacity="1"/></symbol>
+  <symbol id="role-C" viewBox="10 10 22 22"><path d="M12.0996 29.0399V30.9638C12.0996 31.1202 12.1618 31.2701 12.2723 31.3807C12.3829 31.4912 12.5328 31.5533 12.6892 31.5533H16.0547C16.211 31.5533 16.361 31.4912 16.4715 31.3807C16.5821 31.2701 16.6441 31.1202 16.6441 30.9638V29.0399H12.0996Z" fill="currentColor" fill-opacity="1"/><path d="M14.5429 11.028C14.4482 10.9907 14.3428 10.9907 14.2481 11.028C12.1527 11.9444 12.1045 14.983 12.1045 14.983V27.2768H16.649V14.983C16.649 14.983 16.6169 11.9551 14.5429 11.028Z" fill="currentColor" fill-opacity="1"/><path d="M18.7881 29.0399V30.9638C18.7881 31.1202 18.8502 31.2701 18.9608 31.3807C19.0713 31.4912 19.2213 31.5533 19.3776 31.5533H22.7485C22.9044 31.5519 23.0536 31.4894 23.1638 31.3791C23.2741 31.2689 23.3366 31.1197 23.338 30.9638V29.0399H18.7881Z" fill="currentColor" fill-opacity="1"/><path d="M21.2099 11.028C21.1152 10.9907 21.0098 10.9907 20.9151 11.028C18.8197 11.9444 18.7715 14.983 18.7715 14.983V27.2768H23.3214V14.983C23.3214 14.983 23.3053 11.9551 21.2099 11.028Z" fill="currentColor" fill-opacity="1"/><path d="M25.4756 29.0399V30.9638C25.4756 31.1202 25.5377 31.2701 25.6483 31.3807C25.7588 31.4912 25.9088 31.5533 26.0651 31.5533H29.436C29.5924 31.5533 29.7423 31.4912 29.8529 31.3807C29.9634 31.2701 30.0255 31.1202 30.0255 30.9638V29.0399H25.4756Z" fill="currentColor" fill-opacity="1"/><path d="M27.8982 11.028C27.8035 10.9907 27.6983 10.9907 27.6036 11.028C25.5082 11.9444 25.46 14.983 25.46 14.983V27.2768H30.0098V14.983C30.0098 14.983 29.9937 11.9551 27.8982 11.028Z" fill="currentColor" fill-opacity="1"/></symbol>
+  <symbol id="role-S" viewBox="10 10 22 22"><path fill-rule="evenodd" clip-rule="evenodd" d="M31.0114 17.5325H25.2376C25.1797 17.5312 25.1245 17.5073 25.084 17.4659C25.0435 17.4245 25.0207 17.3688 25.0207 17.3108V11.5419C25.0207 11.3982 24.9637 11.2603 24.8621 11.1587C24.7605 11.0571 24.6226 11 24.4789 11H18.0745C17.9308 11 17.7929 11.0571 17.6913 11.1587C17.5897 11.2603 17.5325 11.3982 17.5325 11.5419V17.3108C17.5325 17.3696 17.5091 17.426 17.4676 17.4676C17.426 17.5092 17.3696 17.5325 17.3109 17.5325H11.542C11.3982 17.5325 11.2604 17.5896 11.1588 17.6913C11.0571 17.7929 11 17.9307 11 18.0745V24.4789C11 24.6226 11.0571 24.7605 11.1588 24.8621C11.2604 24.9637 11.3982 25.0208 11.542 25.0208H17.3109C17.3696 25.0208 17.426 25.0442 17.4676 25.0857C17.5091 25.1273 17.5325 25.1837 17.5325 25.2425V31.0114C17.5325 31.1552 17.5897 31.293 17.6913 31.3946C17.7929 31.4963 17.9308 31.5534 18.0745 31.5534H24.4789C24.6226 31.5534 24.7605 31.4963 24.8621 31.3946C24.9637 31.293 25.0207 31.1552 25.0207 31.0114V25.2524C25.0207 25.1944 25.0435 25.1388 25.084 25.0973C25.1245 25.0559 25.1797 25.032 25.2376 25.0307H31.0114C31.1552 25.0307 31.293 24.9736 31.3946 24.8719C31.4963 24.7703 31.5533 24.6325 31.5533 24.4888V18.0843C31.5546 18.0123 31.5415 17.9408 31.5149 17.8739C31.4883 17.807 31.4486 17.7461 31.3981 17.6947C31.3477 17.6434 31.2875 17.6026 31.2211 17.5747C31.1547 17.5469 31.0834 17.5325 31.0114 17.5325V17.5325Z" fill="currentColor" fill-opacity="1"/></symbol>
+</svg>
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
@@ -260,10 +76,18 @@
       </span>
       <div class="brand-text">
         <span class="brand-kicker">OW TACTICS <span class="dot"></span> <span id="mode"></span> <span class="dot"></span> <span id="rankScope"></span></span>
-        <h1>英雄克制速查</h1>
+        <div class="brand-title">
+          <h1>英雄克制速查</h1>
+          <button id="info" aria-label="数据说明" aria-haspopup="dialog">
+            <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">
+              <circle cx="8" cy="8" r="7"/>
+              <path d="M8 7.4v4" stroke-linecap="round"/>
+              <circle cx="8" cy="4.7" r=".9" fill="currentColor" stroke="none"/>
+            </svg>
+          </button>
+        </div>
         <span id="mobile-weeks"></span>
       </div>
-      <button id="info" aria-label="数据说明">ⓘ</button>
     </div>
     <div class="header-side">
       <div class="meta" id="meta-pills"></div>
@@ -285,10 +109,16 @@
       <div class="subroles" id="subroles" role="group" aria-label="子职责"></div>
       <div class="hero-grid" id="hero-grid"></div>
     </section>
-    <section class="detail-panel" id="detail" tabindex="-1" aria-live="polite" aria-label="克制关系"></section>
+    <section class="detail-panel" id="detail" tabindex="-1" aria-label="克制关系"></section>
+    <span id="query-status" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></span>
   </div>
 
 </main>
+<button type="button" id="back-top" aria-label="返回顶部" title="返回顶部" inert>
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M5 5h14M6 14l6-6 6 6M12 8v12"/>
+  </svg>
+</button>
 <footer class="page">
   <div class="links">
     <div class="sources">数据来源 <a id="cw-source" target="_blank" rel="noopener noreferrer">CounterWatch ↗</a></div>
@@ -315,11 +145,11 @@ __SHEET_HTML__
     ROLE_HEROES[r.code] = (r.hero_slugs || []).map(function (slug) { return HEROES[slug]; }).filter(Boolean);
   });
 
-  var LIST_LIMIT = 5;
+  let maxScore;
   var stacked = window.matchMedia('(max-width:1100px)');
   const narrow = matchMedia('(max-width:820px)');
-  const state = {role:null, subrole:'all', hero:null, filter:'all', dir:'countered', expanded:{}};
-  let current, maxScore, pending;
+  const state = {role:null, subrole:'all', hero:null, filter:'all', dir:'countered'};
+  let current, pending;
   var el = {
     meta: document.getElementById('meta-pills'),
     legend: document.getElementById('legend'),
@@ -337,12 +167,13 @@ __SHEET_HTML__
 
   function useSnapshot(snapshot) {
     const byHero = new Map();
-    let maximum = 1;
+    let peak = 0;
     for (const slug of snapshot.heroes) {
       if (Object.hasOwn(HEROES, slug)) byHero.set(slug, {countered:[], counterer:[]});
     }
     for (const pair of snapshot.matchups) {
       const score = Math.abs(pair.score);
+      peak = Math.max(peak, score);
       if (score <= CONFIG.min_exclusive_score || !byHero.has(pair.a) || !byHero.has(pair.b)) continue;
       const [winner, loser, side] = pair.score > 0
         ? [pair.a, pair.b, pair.a_vs_b] : [pair.b, pair.a, pair.b_vs_a];
@@ -352,22 +183,25 @@ __SHEET_HTML__
       };
       byHero.get(loser).countered.push({...entry, slug:winner});
       byHero.get(winner).counterer.push({...entry, slug:loser});
-      maximum = Math.max(maximum, score);
     }
     for (const dirs of byHero.values()) {
       for (const items of Object.values(dirs)) {
         items.sort((a,b) => b.score-a.score || HEROES[a.slug].en.localeCompare(HEROES[b.slug].en,'en'));
       }
     }
+    const previous = current?.get(state.hero);
+    const previousMax = maxScore;
+    maxScore = peak;
     current = byHero;
-    maxScore = maximum;
+    el.detail.removeAttribute('aria-busy');
     META.source_date = snapshot.date;
     META.collected_at = snapshot.collected_at;
     META.window_weeks = snapshot.window_weeks || defaultWeeks;
-    state.expanded = {};
     renderCalendar(snapshot.date);
     renderMeta();
     renderDetail();
+    if (previous && current.has(state.hero)) transitionScores(previous, previousMax);
+    document.getElementById('query-status').textContent = `${snapshot.date} 数据已加载`;
   }
 
   async function selectDate(date) {
@@ -376,8 +210,11 @@ __SHEET_HTML__
     if (date === DATA.snapshot.date) return useSnapshot(DATA.snapshot);
     const request = new AbortController();
     pending = request;
-    renderCalendar(date);
-    el.detail.innerHTML = '<p class="notice" role="status">正在加载 ' + esc(date) + '…</p>';
+    closeSample();
+    renderCalendar.setLoading(date);
+    el.detail.setAttribute('aria-busy', 'true');
+    document.getElementById('query-status').textContent = `正在加载 ${date}`;
+    el.detail.innerHTML = '<p class="notice">正在加载 ' + esc(date) + '…</p>';
     try {
       const snapshot = await getArchive(date, request.signal);
       if (request.signal.aborted) return;
@@ -386,8 +223,11 @@ __SHEET_HTML__
     } catch (error) {
       if (request.signal.aborted) return;
       pending = null;
-      renderCalendar(META.source_date);
-      el.detail.innerHTML = `<div class="notice" role="alert">${esc(date)} 数据加载失败
+      const message = navigator.onLine ? '数据加载失败' : '离线，未缓存该日期';
+      renderCalendar.setError(date, message);
+      document.getElementById('query-status').textContent = '';
+      el.detail.removeAttribute('aria-busy');
+      el.detail.innerHTML = `<div class="notice" role="alert">${esc(date)} ${message}
         <button data-date-action="${esc(date)}">重试</button><button data-date-action="${DATA.snapshot.date}">返回最新数据</button></div>`;
     }
   }
@@ -458,137 +298,8 @@ __SHEET_HTML__
       '</span>';
   }
 
-  function renderRoleTabs() {
-    el.roleTabs.innerHTML = ROLES.map(function (r) {
-      var active = r.code === state.role;
-      return '<button type="button" class="role-tab role-' + esc(r.code) + '" data-role="' + esc(r.code) + '" aria-pressed="' + active + '">' +
-        '<span class="role-code">' + esc(r.code) + '</span>' +
-        '<span class="role-tab-name">' + esc(r.zh) + '</span>' +
-      '</button>';
-    }).join('');
-  }
-
-  function renderSubroles() {
-    var role = ROLE_BY_CODE[state.role];
-    if (!role) { el.subroles.innerHTML = ''; return; }
-    var chips = [{ key: 'all', label: '全部', en: 'All' }];
-    (role.subroles || []).forEach(function (s) {
-      chips.push({ key: s.zh, label: s.zh, en: s.en || '' });
-    });
-    el.subroles.innerHTML = chips.map(function (ch) {
-      var active = state.subrole === ch.key;
-      return '<button type="button" class="subrole-chip' + (active ? ' is-active' : '') + '" data-subrole="' + esc(ch.key) + '" aria-pressed="' + active + '" title="' + esc(ch.en || ch.label) + '">' +
-        '<span>' + esc(ch.label) + '</span>' +
-      '</button>';
-    }).join('');
-  }
-
-  function renderHeroGrid() {
-    var list = visibleHeroes();
-    if (!list.length) {
-      el.heroGrid.innerHTML = '<p class="col-empty">该子职责下暂无英雄。</p>';
-      return;
-    }
-    el.heroGrid.innerHTML = list.map(function (h) {
-      var active = h.slug === state.hero;
-      return '<button type="button" class="hero-card-btn role-' + esc(h.role) + (active ? ' is-active' : '') + '" data-hero="' + esc(h.slug) + '" aria-pressed="' + active + '" title="' + esc(h.zh) + ' · ' + esc(h.subrole_zh) + '">' +
-        '<span class="hero-portrait"><img src="' + esc(h.portrait) + '" alt="' + esc(h.zh) + ' 头像" width="96" height="96" loading="lazy" decoding="async"></span>' +
-        '<span class="hero-name">' + esc(h.zh) + '</span>' +
-      '</button>';
-    }).join('');
-  }
-
-  function renderEntry(entry) {
-    var target = HEROES[entry.slug];
-    if (!target) return '';
-    var signalHtml = entry.signal ? '<span class="entry-tag">' + esc(entry.signal) + '</span>' : '';
-    var confTitle = '样本人数：' + entry.players;
-    var aria = target.zh + '，分数 ' + fmtScore(entry.score) + '，' + (entry.signal || CONFIG.signal_none_label || '无信号') + '，置信度 ' + entry.confidence_short + '，' + confTitle;
-    return '<div class="entry-row"><button type="button" class="entry" data-jump="' + esc(entry.slug) + '" aria-label="' + esc(aria) + '，查看该英雄">' +
-      '<img class="entry-portrait" src="' + esc(target.portrait) + '" alt="" width="38" height="38" loading="lazy" decoding="async">' +
-      '<span class="entry-main">' +
-        '<span class="entry-name">' + esc(target.zh) + '</span>' + signalHtml +
-        '<span class="track"><i style="width:' + (100 * entry.score / maxScore) + '%"></i></span>' +
-      '</span>' +
-      '<span class="entry-score">' + esc(fmtScore(entry.score)) +
-        '<span class="entry-conf" title="' + esc(confTitle) + '">' + esc(entry.confidence_short) + '</span></span>' +
-    '</button><button class="sample" aria-label="' + esc(target.zh + '，置信度 ' + entry.confidence_short + '，查看样本人数') +
-      '" data-players="' + esc(entry.players) + '">' + esc(entry.confidence_short) + '</button></div>';
-  }
-
-  function renderDirection(hero, dir) {
-    var labels = CONFIG.labels || {};
-    var isCountered = dir === 'countered';
-    var badge = isCountered ? (labels.countered || '严父') : (labels.counterer || '孝子');
-    var title = isCountered ? ('克制 ' + hero.zh + ' 的对手') : ('被 ' + hero.zh + ' 克制的对手');
-    const codes = narrow.matches && state.filter !== 'all' ? [state.filter] : ROLE_CODES;
-    var cols = codes.map(function (code) {
-      var role = ROLE_BY_CODE[code];
-      var items = current.get(hero.slug)[dir].filter(item => HEROES[item.slug].role === code);
-      var body;
-      if (!items.length) {
-        body = '<p class="col-empty">暂无符合条件的对位</p>';
-      } else {
-        var key = dir + ':' + code;
-        var expanded = !!state.expanded[key];
-        var rest = items.slice(LIST_LIMIT);
-        body = items.slice(0, LIST_LIMIT).map(renderEntry).join('');
-        if (rest.length) {
-          body += '<div class="entry-rest"' + (expanded ? '' : ' hidden') + '>' +
-              rest.map(renderEntry).join('') +
-            '</div>' +
-            '<button type="button" class="entry-toggle" data-toggle="' + esc(key) + '" aria-expanded="' + expanded + '">' +
-              (expanded ? '收起' : '展开其余 ' + rest.length + ' 个') +
-            '</button>';
-        }
-      }
-      return '<div class="role-col role-' + esc(code) + '">' +
-        '<div class="role-col-head">' +
-          '<span class="role-code">' + esc(code) + '</span>' +
-          '<span class="role-col-name">' + esc(role.zh) + '</span>' +
-        '</div>' +
-        '<div class="entry-list">' + body + '</div>' +
-      '</div>';
-    }).join('');
-    return '<section class="direction-block dir-' + esc(dir) + '" aria-label="' + esc(badge + '：' + title) + '">' +
-      '<h3 class="direction-badge" title="仅展示克制指数大于 ' + esc(CONFIG.min_exclusive_score) + ' 的对位">' + esc(badge) + '</h3>' +
-      '<div class="role-columns">' + cols + '</div>' +
-    '</section>';
-  }
-
-  function filters(key, options) {
-    return `<div class="filters" role="group" aria-label="${key === 'dir' ? '方向' : '对位职责'}">` +
-      Object.entries(options).map(([value,label]) =>
-        `<button class="${key}-${value}" data-${key}="${value}" aria-pressed="${state[key] === value}">${esc(label)}</button>`
-      ).join('') + '</div>';
-  }
-
-  function renderDetail() {
-    if (pending) return;
-    const hero = HEROES[state.hero];
-    const context = META.source_date === DATA.snapshot.date ? '英雄克制速查' : META.source_date;
-    document.title = `${hero.zh} · ${context} · OW Tactics`;
-    const header = `<div class="detail-hero role-${hero.role}">
-      ${historyButtons()}
-      <div class="detail-portrait"><img src="${esc(hero.portrait)}" alt="" width="104" height="104"></div>
-      <div class="detail-info"><h2 class="detail-name" tabindex="-1">${esc(hero.zh)}</h2>
-        <span class="en-name">${esc(hero.en)}</span></div>
-      <span class="role-chip">${esc(hero.role_zh)} · ${esc(hero.subrole_zh)}</span>
-      <button class="back" aria-haspopup="dialog">更换英雄 ›</button></div>`;
-    let body;
-    if (!current.has(hero.slug)) {
-      body = `<div class="notice"><strong>该日期暂无${esc(hero.zh)}的对位数据</strong>请选择其他日期或英雄
-        <button data-date-action="${DATA.snapshot.date}">返回最新数据</button></div>`;
-    } else if (narrow.matches) {
-      body = filters('dir', CONFIG.labels) +
-        filters('filter', {all:'全部', ...Object.fromEntries(ROLES.map(r => [r.code,r.zh]))}) +
-        renderDirection(hero, state.dir);
-    } else {
-      body = renderDirection(hero, 'countered') + renderDirection(hero, 'counterer');
-    }
-    el.detail.innerHTML = header + body;
-  }
-
+  __ROSTER_JS__
+  __MATCHUPS_JS__
   function renderRoster() {
     renderRoleTabs();
     renderSubroles();
@@ -616,89 +327,7 @@ __SHEET_HTML__
 
   const initialAnchor = location.hash.slice(1);
   __NAVIGATION_JS__
-
-  el.roleTabs.addEventListener('click', e => {
-    const btn = e.target.closest('[data-role]');
-    if (!btn || btn.dataset.role === state.role) return;
-    state.role = btn.dataset.role;
-    state.subrole = 'all';
-    rosterScroll = 0;
-    sheetBody.scrollTop = 0;
-    renderRoster();
-    focusButton(el.roleTabs, 'data-role', state.role);
-  });
-
-  el.subroles.addEventListener('click', e => {
-    const btn = e.target.closest('[data-subrole]');
-    if (!btn || btn.dataset.subrole === state.subrole) return;
-    state.subrole = btn.dataset.subrole;
-    rosterScroll = 0;
-    sheetBody.scrollTop = 0;
-    renderRoster();
-    focusButton(el.subroles, 'data-subrole', state.subrole);
-  });
-
-  el.heroGrid.addEventListener('click', e => {
-    const btn = e.target.closest('[data-hero]');
-    if (!btn) return;
-    if (stacked.matches) closeSheet();
-    chooseHero(btn.dataset.hero);
-  });
-
-  document.getElementById('info').onclick = () => openSheet('info');
-  el.detail.addEventListener('click', function (e) {
-    const btn = e.target.closest('button');
-    if (!btn) return;
-    const {dir, filter, players, dateAction, jump} = btn.dataset;
-    if (btn.dataset.step) return history.go(Number(btn.dataset.step));
-    if (btn.matches('.back')) {
-      openSheet('roster');
-      return;
-    }
-    if (dir || filter) {
-      if (dir) state.dir = dir;
-      if (filter) {
-        state.filter = filter;
-        preference('filter', filter);
-      }
-      renderDetail();
-      focusButton(el.detail, dir ? 'data-dir' : 'data-filter', dir || filter);
-      return;
-    }
-    if (players) return openSheet('sample', players);
-    if (dateAction) return selectDate(dateAction);
-    if (jump) return chooseHero(jump, true);
-    var toggle = e.target.closest('button[data-toggle]');
-    if (toggle) {
-      var key = toggle.getAttribute('data-toggle');
-      var col = toggle.closest('.role-col');
-      var rest = col ? col.querySelector('.entry-rest') : null;
-      if (!rest) return;
-      var willExpand = toggle.getAttribute('aria-expanded') !== 'true';
-      if (willExpand) state.expanded[key] = true;
-      else delete state.expanded[key];
-      rest.hidden = !willExpand;
-      toggle.setAttribute('aria-expanded', String(willExpand));
-      toggle.textContent = willExpand ? '收起' : ('展开其余 ' + rest.children.length + ' 个');
-      if (!willExpand && toggle.getBoundingClientRect().top < 40) {
-        toggle.scrollIntoView({ block: 'center' });
-      }
-      return;
-    }
-  });
-
-  stacked.addEventListener('change', closeSheet);
-  narrow.addEventListener('change', renderDetail);
-  const savedFilter = preference('filter');
-  if (ROLE_CODES.includes(savedFilter)) state.filter = savedFilter;
-  state.hero = [initialAnchor, preference('hero')].find(slug => Object.hasOwn(HEROES, slug))
-    || ROLE_HEROES[ROLE_CODES[0]][0].slug;
-  state.role = HEROES[state.hero].role;
-  preference('hero', state.hero);
-  renderLegend();
-  renderRoster();
-  useSnapshot(DATA.snapshot);
-  enableOffline();
+  __APP_JS__
 })();
 </script>
 </body>

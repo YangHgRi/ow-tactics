@@ -6,7 +6,11 @@
   history.replaceState({visit, cursor}, '', cleanUrl);
 
   function saveView() {
-    views[cursor] = {...state, expanded:{...state.expanded}, scroll:rosterScroll};
+    const offsets = {};
+    for (const list of el.detail.querySelectorAll('[data-list]')) {
+      if (list.scrollTop) offsets[list.dataset.list] = list.scrollTop;
+    }
+    views[cursor] = {...state, offsets, date:META.source_date, scroll:rosterScroll};
   }
 
   function historyButtons() {
@@ -32,13 +36,19 @@
       rosterScroll = null;
     }
     state.hero = slug;
-    state.expanded = {};
     preference('hero', slug);
-    renderRoster();
+    if (jump) renderRoster();
+    else {
+      for (const card of el.heroGrid.querySelectorAll('[data-hero]')) {
+        const active = card.dataset.hero === slug;
+        card.classList.toggle('is-active', active);
+        card.setAttribute('aria-pressed', active);
+      }
+    }
     renderDetail();
     if (!stacked.matches && !jump) focusButton(el.heroGrid, 'data-hero', slug);
     else focusHero();
-    if (el.detail.getBoundingClientRect().top < 0) el.detail.scrollIntoView();
+    revealResults();
   }
 
   function focusHero() {
@@ -51,13 +61,18 @@
     document.querySelector('dialog[open]')?.close();
     saveView();
     cursor = event.state.cursor;
-    const {scroll, ...view} = views[cursor];
+    const {scroll, offsets, date, ...view} = views[cursor];
     rosterScroll = scroll;
     Object.assign(state, view);
     preference('hero', state.hero);
     preference('filter', state.filter);
     renderRoster();
     renderDetail();
+    if (date === META.source_date) {
+      for (const list of el.detail.querySelectorAll('[data-list]')) {
+        list.scrollTop = offsets[list.dataset.list] || 0;
+      }
+    }
     focusHero();
   });
 

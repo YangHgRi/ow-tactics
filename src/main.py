@@ -163,7 +163,12 @@ def build(path, output):
     path = path or (archives[-1] if archives else None)
     if not path:
         raise FileNotFoundError('No snapshots available; run update first')
-    page = render(load(path), [p.stem for p in archives] or [path.stem])
+    snapshot = load(path)
+    for archive in archives[:-1]:
+        dest = output.parent / 'data' / archive.relative_to(DATA)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(archive, dest)
+    page = render(snapshot, [p.stem for p in archives] or [path.stem])
     if '__COUNTERWATCH_DATA__' in page or 'id="cw-data"' not in page:
         raise ValueError('Missing embedded matchup data')
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -175,10 +180,6 @@ def build(path, output):
         page = page.replace('<!-- app-links -->',
                             '<link rel="manifest" href="manifest.webmanifest">\n'
                             '<link rel="apple-touch-icon" href="icon-192.png">')
-    for archive in archives[:-1]:
-        dest = output.parent / 'data' / archive.relative_to(DATA)
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(archive, dest)
     output.write_text(page, encoding='utf-8')
     print(output)
 
